@@ -1741,7 +1741,7 @@ a {
 .work__selector.is-active {
   background: var(--red-bright);
   border-color: var(--red-bright);
-  color: #000000;
+  color: #ffffff;
   font-weight: 600;
 }
 

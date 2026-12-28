@@ -201,7 +201,7 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
             </div>
           </div>
 
-          {/* Center 3D Album-Flip Viewport (all 5 cards stacked continuously!) */}
+          {/* Center 3D Album-Flip Viewport (all 4 cards stacked continuously!) */}
           <div className="work__stack-viewport">
             {PROJECTS.map((proj, idx) => (
               <div
