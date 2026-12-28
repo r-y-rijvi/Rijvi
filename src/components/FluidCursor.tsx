@@ -104,17 +104,17 @@ export function FluidCursor() {
     let rafId = 0;
     let cleanupFluid = () => {};
 
-    // Calibrated tightly to meermohsin.me's #fluid2: sharp glowing scarlet smoke ribbons!
+    // Ethereal fast-fading silky crimson smoke trail (never blocks portrait or text!)
     const config = {
       SIM_RESOLUTION: 64,
       DYE_RESOLUTION: 512,
-      DENSITY_DISSIPATION: 3.4,
-      VELOCITY_DISSIPATION: 2.2,
-      PRESSURE: 0.12,
+      DENSITY_DISSIPATION: 4.0,
+      VELOCITY_DISSIPATION: 2.8,
+      PRESSURE: 0.14,
       PRESSURE_ITERATIONS: 8,
       CURL: 18,
-      SPLAT_RADIUS: 0.11, // divided by 100 below -> ~0.0019 aspect-adjusted silky ember ribbon
-      SPLAT_FORCE: 5400,
+      SPLAT_RADIUS: 0.17,
+      SPLAT_FORCE: 3800,
     };
 
     const run2DFallback = () => {
@@ -453,16 +453,17 @@ export function FluidCursor() {
            }`
         );
 
-        // Premultiplied display shader matching meermohsin.me's exact blend mode
+        // Premultiplied scarlet display shader strictly clamped to [0, 1] (zero NaN/grey boxes)
         const displayProg = makeProg(
           baseVert,
           `precision highp float;
            varying vec2 vUv;
            uniform sampler2D uTexture;
            void main () {
-             vec3 c = texture2D(uTexture, vUv).rgb;
-             float a = clamp(max(c.r, max(c.g, c.b)), 0.0, 1.0);
-             gl_FragColor = vec4(c, a);
+             vec3 c = clamp(texture2D(uTexture, vUv).rgb, 0.0, 1.0);
+             float mag = max(c.r, max(c.g, c.b));
+             float a = smoothstep(0.01, 0.85, mag) * 0.92;
+             gl_FragColor = vec4(c * a, a);
            }`
         );
 
@@ -561,9 +562,9 @@ export function FluidCursor() {
           dye.swap();
         };
 
-        // Crisp initial ember ribbon slash on load
-        splat(0.28, 0.56, 220, 60, 0.95, 0.04, 0.03);
-        splat(0.72, 0.44, -220, -40, 0.95, 0.04, 0.03);
+        // Subtle atmospheric opening wisps so hero opens clean around the portrait & mask
+        splat(0.18, 0.56, 220, 70, 0.65, 0.03, 0.02);
+        splat(0.84, 0.44, -220, -60, 0.65, 0.03, 0.02);
 
         let lastTime = performance.now();
 
@@ -578,9 +579,9 @@ export function FluidCursor() {
               pointer.y,
               pointer.dx * config.SPLAT_FORCE,
               pointer.dy * config.SPLAT_FORCE,
-              0.88 + Math.random() * 0.25,
-              0.01 + Math.random() * 0.03,
-              0.015 + Math.random() * 0.02
+              0.78 + Math.random() * 0.2,
+              0.015 + Math.random() * 0.02,
+              0.015 + Math.random() * 0.015
             );
           }
 
@@ -657,13 +658,16 @@ export function FluidCursor() {
           blit(dye.write);
           dye.swap();
 
-          gl.clearColor(0, 0, 0, 0);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-          gl.enable(gl.BLEND);
-          gl.useProgram(displayProg.prog);
-          gl.uniform1i(displayProg.uniforms.uTexture, dye.read.attach(0));
-          blit(null);
+        // Bind default screen framebuffer BEFORE clearing so dye.read isn't wiped!
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.enable(gl.BLEND);
+        gl.useProgram(displayProg.prog);
+        gl.uniform1i(displayProg.uniforms.uTexture, dye.read.attach(0));
+        blit(null);
 
           rafId = requestAnimationFrame(step);
         };
@@ -689,6 +693,7 @@ export function FluidCursor() {
 
   return (
     <>
+      {/* Smooth billowing crimson smoke/ember trail canvas */}
       <canvas ref={canvasRef} id="fluid2" className="fluid-canvas" aria-hidden="true" />
       <div ref={cursorRef} className="custom-cursor" aria-hidden="true">
         <svg className="custom-cursor__arrow" viewBox="0 0 28 28" fill="currentColor">

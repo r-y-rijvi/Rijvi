@@ -228,17 +228,15 @@ export function RecognitionsSection() {
         },
       });
 
-      // 1) Open vertical slit down the middle (rec_140944 6.4s!)
+      // 2) Sweep camera gracefully while keeping CodeChef 2★ hero & neighbors framed cleanly
       tl.to('.split-left', { xPercent: -102, duration: 1.2, ease: 'power3.inOut' }, 0.25)
         .to('.split-right', { xPercent: 102, duration: 1.2, ease: 'power3.inOut' }, 0.25)
-        // 2) Sweep camera right -> left across all 5 cards (rec_140944 7.2s -> 10.4s)
-        .to(camera.position, { x: -0.95, y: 0.34, z: 2.35, duration: 1.3, ease: 'power1.inOut' }, 1.2)
-        .to(camera.rotation, { y: 0.42, duration: 1.3, ease: 'power1.inOut' }, 1.2)
-        .to(camera.position, { x: 0.95, y: 0.34, z: 2.35, duration: 1.5, ease: 'power1.inOut' }, 2.6)
-        .to(camera.rotation, { y: -0.42, duration: 1.5, ease: 'power1.inOut' }, 2.6)
-        .to(camera.position, { x: 0, y: 0.38, z: 2.75, duration: 1.0, ease: 'power1.inOut' }, 4.2)
+        .to(camera.position, { x: -0.78, y: 0.36, z: 3.35, duration: 1.3, ease: 'power1.inOut' }, 1.2)
+        .to(camera.rotation, { y: 0.22, duration: 1.3, ease: 'power1.inOut' }, 1.2)
+        .to(camera.position, { x: 0.78, y: 0.36, z: 3.35, duration: 1.5, ease: 'power1.inOut' }, 2.6)
+        .to(camera.rotation, { y: -0.22, duration: 1.5, ease: 'power1.inOut' }, 2.6)
+        .to(camera.position, { x: 0, y: 0.38, z: 3.25, duration: 1.0, ease: 'power1.inOut' }, 4.2)
         .to(camera.rotation, { y: 0, duration: 1.0, ease: 'power1.inOut' }, 4.2)
-        // 3) Curtains close dramatically back around center card (rec_140944 12.0s!)
         .to('.split-left', { xPercent: 0, duration: 1.0, ease: 'power3.inOut' }, 5.3)
         .to('.split-right', { xPercent: 0, duration: 1.0, ease: 'power3.inOut' }, 5.3);
 

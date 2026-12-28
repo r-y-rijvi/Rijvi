@@ -15,7 +15,7 @@
   pointer-events: none;
   z-index: 940;
   mix-blend-mode: screen;
-  opacity: 0.96;
+  opacity: 0.72;
 }
 
 .chrome-brand__spinner {
@@ -41,14 +41,39 @@
   height: 100%;
 }
 
-/* Blur-to-sharp editorial word/char spans */
+/* Proper natural word spacing across ALL inline-block GSAP word spans! */
 .cin-word,
 .fact-char,
 .fact-word,
 .j-word,
-.m-word {
+.m-word,
+.w-word {
   display: inline-block;
   will-change: transform, opacity, filter;
+}
+
+.cin-word,
+.fact-word,
+.j-word,
+.m-word,
+.w-word-mask {
+  margin-right: 0.28em;
+}
+
+/* Fix Visual Journal heading so only "Journal" uses Ruthie script, NEVER "VISUAL" */
+.journal__title span {
+  font-family: inherit;
+  color: inherit;
+  font-size: inherit;
+  margin-left: 0;
+}
+
+.journal__title .journal__title-script {
+  font-family: var(--font-script);
+  font-size: 1.18em;
+  text-transform: none;
+  color: var(--red-bright);
+  margin-left: 0.08em;
 }
 
 /* =========================================================
@@ -77,10 +102,48 @@
   pointer-events: none;
 }
 
+/* Locked 3:4 portrait wrapper so custom crimson optic mask stays pinned on both eyes at any viewport */
+.hero__portrait-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: min(56vw, 680px);
+  height: auto;
+}
+
+.hero__portrait-aspect {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 94svh;
+}
+
+.hero__portrait-aspect .hero__portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.hero__mask-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+  mix-blend-mode: normal;
+}
+
+.hero__mask-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .cap-crest-hero__svg {
-  width: clamp(280px, 38vw, 520px);
-  color: var(--red-bright);
-  filter: drop-shadow(0 0 42px rgba(214, 4, 7, 0.72));
+  width: clamp(320px, 44vw, 600px);
+  color: rgba(214, 4, 7, 0.28);
+  filter: drop-shadow(0 0 36px rgba(214, 4, 7, 0.45));
 }
 
 .capabilities__word-stage {
@@ -108,10 +171,13 @@
   white-space: nowrap;
 }
 
+/* Vertical-only clip so calligraphic Ruthie left/right flourishes NEVER chop! */
 .cap-char-mask {
   display: inline-block;
-  overflow: hidden;
-  padding: 0 0.04em;
+  overflow-x: visible;
+  overflow-y: clip;
+  padding: 0.14em 0.04em;
+  margin: -0.14em 0;
 }
 
 .cap-char {
@@ -196,16 +262,7 @@
   overflow: hidden;
 }
 
-.torn-banner__edge {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: clamp(64px, 11svh, 128px);
-  pointer-events: none;
-  z-index: 5;
-  will-change: transform;
-}
-
+/* Eliminate duplicate torn-banner__edge rule collision */
 .torn-banner__edge--top {
   top: -1px;
 }
@@ -268,9 +325,27 @@
 /* =========================================================
    PINNED 3D ALBUM-FLIP WORK SHOWCASE (rec_140838 0.0s–5.8s)
    ========================================================= */
+/* Keep Work controls cleanly ABOVE bottom ledger bar & clear of top-right nav */
 .work {
   height: 100svh;
   min-height: 680px;
+  padding-top: 6.2rem;
+  padding-bottom: 4.1rem;
+}
+
+.work__header {
+  justify-content: flex-start;
+  gap: 2rem;
+}
+
+.torn-banner__edge {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: clamp(50px, 8.5svh, 88px);
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform;
 }
 
 .work__stack-viewport {
@@ -292,7 +367,7 @@
   background: #08080a;
   box-shadow: 0 38px 110px rgba(0, 0, 0, 0.85);
   cursor: pointer;
-  transform-style: preserve-3d;
+  backface-visibility: hidden;
   will-change: transform, opacity;
   transition: border-color 0.3s ease;
 }
@@ -338,40 +413,38 @@
   z-index: 1;
 }
 
-/* Volumetric crimson spotlight cone pouring down center */
+/* Volumetric crimson spotlight cone pouring down center (soft organic haze, zero hard triangle!) */
 .spotlight-beam-cone {
   position: absolute;
-  top: -10%;
+  top: -14%;
   left: 50%;
   transform: translateX(-50%);
-  width: min(62vw, 760px);
-  height: 112%;
-  background: linear-gradient(
-    180deg,
-    rgba(214, 4, 7, 0.68) 0%,
-    rgba(180, 0, 0, 0.42) 45%,
-    rgba(214, 4, 7, 0.62) 82%,
-    rgba(0, 0, 0, 0) 100%
+  width: min(82vw, 1100px);
+  height: 118%;
+  background: radial-gradient(
+    ellipse 46% 62% at 50% 34%,
+    rgba(235, 12, 16, 0.56) 0%,
+    rgba(165, 0, 0, 0.28) 44%,
+    rgba(0, 0, 0, 0) 76%
   );
-  clip-path: polygon(41% 0%, 59% 0%, 96% 90%, 4% 90%);
-  filter: blur(28px);
+  filter: blur(42px);
 }
 
 .spotlight-beam-core {
   position: absolute;
-  top: 0;
+  top: -6%;
   left: 50%;
   transform: translateX(-50%);
-  width: clamp(90px, 13vw, 190px);
-  height: 86%;
+  width: clamp(140px, 22vw, 290px);
+  height: 92%;
   background: linear-gradient(
     180deg,
-    rgba(255, 28, 32, 0.85) 0%,
-    rgba(214, 4, 7, 0.52) 55%,
-    rgba(255, 36, 36, 0.82) 90%,
+    rgba(255, 22, 26, 0.72) 0%,
+    rgba(214, 4, 7, 0.42) 52%,
+    rgba(255, 36, 36, 0.74) 84%,
     rgba(0, 0, 0, 0) 100%
   );
-  filter: blur(18px);
+  filter: blur(48px);
 }
 
 /* Blazing horizontal red floor haze */
@@ -432,11 +505,39 @@
 }
 
 /* Foreground scrolling quotes & 4 alternating steps pulling up over sticky spotlight */
+.torn-banner__edge-img {
+  width: 100%;
+  height: clamp(72px, 11.5svh, 132px);
+  object-fit: fill;
+  display: block;
+}
+
+.torn-banner__silhouette-img {
+  width: clamp(230px, 28vw, 390px);
+  height: auto;
+  object-fit: contain;
+  will-change: transform;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
+}
+
+.spotlight-man-img {
+  width: clamp(230px, 26vw, 360px);
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin-bottom: -36px;
+}
+
+/* Extra clearance so top statement never hits spinning top-left logo */
 .spotlight-foreground {
   position: relative;
   z-index: 3;
   margin-top: -100svh;
-  padding: clamp(6rem, 12vh, 10rem) 4vw clamp(8rem, 14vh, 12rem);
+  padding: clamp(9rem, 15vh, 12.5rem) 4vw clamp(8rem, 14vh, 12rem);
+}
+
+.journal {
+  padding-bottom: clamp(7.5rem, 12vw, 11rem);
 }
 
 .spotlight-intro {

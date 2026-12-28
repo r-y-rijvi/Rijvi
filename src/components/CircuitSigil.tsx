@@ -3,30 +3,40 @@ interface SigilProps {
 }
 
 /**
- * Symmetrical sharp winged cybersigilism mark echoing the spinning 3D emblem
- * on meermohsin.me (top-left white 3D spinner & massive crimson footer crest).
+ * Razor-thin sharp symmetrical gothic cybersigilism emblem matching meermohsin.me's
+ * delicate winged eye crest (clean negative space, never a solid blob!).
  */
 export function CircuitSigil({ className }: SigilProps) {
   return (
     <svg
       className={className}
-      viewBox="0 0 220 190"
-      fill="currentColor"
+      viewBox="0 0 260 190"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="butt"
+      strokeLinejoin="miter"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {/* Left sharp gothic wing */}
-      <path d="M108 92C96 86 80 76 62 56C46 38 30 22 12 8C26 30 34 48 42 64C26 56 14 52 4 50C22 66 40 80 62 88C40 90 22 96 10 108C30 102 48 100 66 102C48 118 36 140 28 168C46 144 64 126 84 114C78 134 74 156 76 182C86 154 96 128 108 108Z" />
-      <path d="M106 88C94 64 78 36 68 6C74 36 78 58 84 78C72 56 58 40 46 30C58 52 68 70 84 86Z" />
-      <path d="M98 112C88 128 74 148 56 164C76 152 90 136 102 120Z" />
-      {/* Right mirror sharp gothic wing */}
-      <g transform="translate(220,0) scale(-1,1)">
-        <path d="M108 92C96 86 80 76 62 56C46 38 30 22 12 8C26 30 34 48 42 64C26 56 14 52 4 50C22 66 40 80 62 88C40 90 22 96 10 108C30 102 48 100 66 102C48 118 36 140 28 168C46 144 64 126 84 114C78 134 74 156 76 182C86 154 96 128 108 108Z" />
-        <path d="M106 88C94 64 78 36 68 6C74 36 78 58 84 78C72 56 58 40 46 30C58 52 68 70 84 86Z" />
-        <path d="M98 112C88 128 74 148 56 164C76 152 90 136 102 120Z" />
+      {/* Left delicate sharp gothic wing filaments */}
+      <path d="M126 95 C106 82, 84 62, 52 28 C66 56, 78 72, 92 84 C68 74, 42 62, 12 48 C42 74, 68 88, 96 95 C68 100, 42 110, 18 128 C48 118, 76 110, 100 108 C80 124, 62 146, 48 176 C70 150, 92 128, 114 112" strokeWidth="2.8" fill="currentColor" fillOpacity="0.22" />
+      <path d="M122 88 C108 60, 94 34, 82 8" strokeWidth="1.8" />
+      <path d="M116 92 C92 66, 62 44, 24 22" strokeWidth="1.4" />
+      <path d="M114 98 C82 94, 44 86, 6 78" strokeWidth="1.3" />
+      <path d="M118 104 C90 120, 62 138, 30 156" strokeWidth="1.4" />
+      <path d="M124 108 C110 138, 100 162, 92 184" strokeWidth="1.6" />
+      {/* Right mirrored delicate sharp wing filaments */}
+      <g transform="translate(260,0) scale(-1,1)">
+        <path d="M126 95 C106 82, 84 62, 52 28 C66 56, 78 72, 92 84 C68 74, 42 62, 12 48 C42 74, 68 88, 96 95 C68 100, 42 110, 18 128 C48 118, 76 110, 100 108 C80 124, 62 146, 48 176 C70 150, 92 128, 114 112" strokeWidth="2.8" fill="currentColor" fillOpacity="0.22" />
+        <path d="M122 88 C108 60, 94 34, 82 8" strokeWidth="1.8" />
+        <path d="M116 92 C92 66, 62 44, 24 22" strokeWidth="1.4" />
+        <path d="M114 98 C82 94, 44 86, 6 78" strokeWidth="1.3" />
+        <path d="M118 104 C90 120, 62 138, 30 156" strokeWidth="1.4" />
+        <path d="M124 108 C110 138, 100 162, 92 184" strokeWidth="1.6" />
       </g>
-      {/* Center diamond spine */}
-      <path d="M110 66L118 96L110 128L102 96Z" />
+      {/* Pierced center eye diamond */}
+      <path d="M130 74 L138 95 L130 118 L122 95 Z" fill="currentColor" stroke="none" />
+      <circle cx="130" cy="95" r="3" fill="#000000" stroke="none" />
     </svg>
   );
 }

@@ -96,26 +96,15 @@ export function JourneySection() {
           <CircuitSigil />
         </div>
 
-        {/* High-contrast standing man silhouette casting long forward shadow toward camera */}
+        {/* Smooth volumetric rim-lit standing figure silhouette in crimson haze */}
         <div className="spotlight-man-wrap">
           <div className="spotlight-man-shadow" />
-          <svg className="spotlight-man-svg" viewBox="0 0 220 520" fill="#040000">
-            {/* Head */}
-            <ellipse cx="110" cy="48" rx="22" ry="27" />
-            {/* Neck */}
-            <rect x="98" y="70" width="24" height="22" />
-            {/* Sharp tailored jacket shoulders & torso */}
-            <path d="M52 102 C62 88, 158 88, 168 102 L176 196 L160 202 L152 146 L146 278 L142 308 L78 308 L74 278 L68 146 L60 202 L44 196 Z" />
-            {/* Arms resting cleanly at sides */}
-            <path d="M54 106 L38 228 L42 292 L58 292 L62 218 L68 140 Z" />
-            <path d="M166 106 L182 228 L178 292 L162 292 L158 218 L152 140 Z" />
-            {/* Trousers & grounded stance */}
-            <path d="M79 306 L110 306 L106 492 L82 492 L76 392 Z" />
-            <path d="M110 306 L141 306 L144 392 L138 492 L114 492 Z" />
-            {/* Subtle shoes planted in crimson haze */}
-            <ellipse cx="91" cy="496" rx="17" ry="7" />
-            <ellipse cx="129" cy="496" rx="17" ry="7" />
-          </svg>
+          <img
+            src="/assets/standing-silhouette.png"
+            alt=""
+            className="spotlight-man-img"
+            aria-hidden="true"
+          />
         </div>
       </div>
 

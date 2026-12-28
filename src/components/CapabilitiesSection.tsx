@@ -207,20 +207,14 @@ export function CapabilitiesSection() {
         ))}
       </div>
 
-      {/* Fullscreen Crimson Fall Block -> Jagged White-Rimmed Torn-Paper Banner (exact rec_143029 18.7s–28.9s!) */}
+      {/* Fullscreen Crimson Fall Block -> Photorealistic White-Rimmed Torn-Paper Banner */}
       <div className="torn-overlay" data-red-band="true">
-        <svg className="torn-banner__edge torn-banner__edge--top" viewBox="0 0 1440 120" preserveAspectRatio="none">
-          <polygon
-            fill="#000000"
-            points="0,0 1440,0 1440,78 1390,94 1330,68 1270,96 1210,72 1150,102 1090,68 1030,90 970,62 910,98 850,74 790,92 730,60 670,96 610,66 550,102 490,72 430,96 370,64 310,92 250,68 190,100 130,72 70,94 20,76 0,88"
-          />
-          <polyline
-            fill="none"
-            stroke="#f8f8f8"
-            strokeWidth="8"
-            points="0,88 20,76 70,94 130,72 190,100 250,68 310,92 370,64 430,96 490,72 550,102 610,66 670,96 730,60 790,92 850,74 910,98 970,62 1030,90 1090,68 1150,102 1210,72 1270,96 1330,68 1390,94 1440,78"
-          />
-        </svg>
+        <img
+          src="/assets/torn-edge-top.png"
+          alt=""
+          className="torn-banner__edge torn-banner__edge--top torn-banner__edge-img"
+          aria-hidden="true"
+        />
 
         <div className="torn-banner__inner">
           <div className="torn-banner__left">
@@ -233,10 +227,12 @@ export function CapabilitiesSection() {
             </span>
           </div>
 
-          <svg className="torn-banner__silhouette" viewBox="0 0 180 340" fill="#0c0000">
-            <circle cx="90" cy="48" r="21" />
-            <path d="M58 84C68 74 112 74 122 84L154 166L134 176L112 126L116 226L128 318L102 320L90 226L74 304L50 296L64 224L68 126L46 174L28 164Z" />
-          </svg>
+          <img
+            src="/assets/falling-silhouette.png"
+            alt=""
+            className="torn-banner__silhouette torn-banner__silhouette-img"
+            aria-hidden="true"
+          />
 
           <div className="torn-banner__right">
             <span className="torn-line-mask"><span className="torn-line-inner">And from that point,</span></span>
@@ -245,18 +241,12 @@ export function CapabilitiesSection() {
           </div>
         </div>
 
-        <svg className="torn-banner__edge torn-banner__edge--bottom" viewBox="0 0 1440 120" preserveAspectRatio="none">
-          <polygon
-            fill="#000000"
-            points="0,120 1440,120 1440,42 1380,26 1320,54 1260,24 1200,50 1140,22 1080,52 1020,26 960,48 900,18 840,52 780,24 720,48 660,20 600,54 540,26 480,52 420,22 360,50 300,20 240,48 180,24 120,52 60,28 0,42"
-          />
-          <polyline
-            fill="none"
-            stroke="#f8f8f8"
-            strokeWidth="8"
-            points="0,42 60,28 120,52 180,24 240,48 300,20 360,50 420,22 480,52 540,26 600,54 660,20 720,48 780,24 840,52 900,18 960,48 1020,26 1080,52 1140,22 1200,50 1260,24 1320,54 1380,26 1440,42"
-          />
-        </svg>
+        <img
+          src="/assets/torn-edge-bottom.png"
+          alt=""
+          className="torn-banner__edge torn-banner__edge--bottom torn-banner__edge-img"
+          aria-hidden="true"
+        />
       </div>
     </section>
   );
