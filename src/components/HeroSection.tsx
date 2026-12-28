@@ -1,46 +1,83 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROFILE } from '../data/portfolio';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export function HeroSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const portraitRef = useRef<HTMLDivElement | null>(null);
+  const marqueeRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (portraitRef.current) {
+        gsap.to(portraitRef.current, {
+          yPercent: 14,
+          scale: 1.06,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+      if (marqueeRef.current) {
+        gsap.to(marqueeRef.current, {
+          xPercent: -12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="home" className="hero">
-      {/* Giant background uppercase white ticker scrolling behind the head */}
-      <div className="hero__marquee" aria-hidden="true">
+    <section id="home" ref={sectionRef} className="hero">
+      {/* Upper-left concise bio directly beneath the 3D spinning white sigil */}
+      <div className="hero__bio">
+        <p>{PROFILE.heroBio}</p>
+      </div>
+
+      {/* Blazing pure-white giant uppercase marquee scrolling behind portrait */}
+      <div ref={marqueeRef} className="hero__marquee" aria-hidden="true">
         <div className="hero__marquee-track">
-          <span>It Was Always Going To Be This Way. · </span>
-          <span>It Was Always Going To Be This Way. · </span>
-          <span>It Was Always Going To Be This Way. · </span>
-          <span>It Was Always Going To Be This Way. · </span>
+          <span>IT WAS ALWAYS GOING TO BE THIS WAY. &nbsp; </span>
+          <span>IT WAS ALWAYS GOING TO BE THIS WAY. &nbsp; </span>
+          <span>IT WAS ALWAYS GOING TO BE THIS WAY. &nbsp; </span>
+          <span>IT WAS ALWAYS GOING TO BE THIS WAY. &nbsp; </span>
         </div>
       </div>
 
-      {/* High-resolution generated crimson-rim editorial portrait (zero real photos) */}
-      <div className="hero__portrait-stage">
+      {/* Centered high-res generated crimson-rim portrait fused into obsidian/crimson ground */}
+      <div ref={portraitRef} className="hero__portrait-stage">
         <img
           src="/assets/hero-portrait.webp"
-          alt="Ragiv Yesar Rijvi editorial portrait"
+          alt="Ragiv Yesar Rijvi"
           className="hero__portrait-img"
           loading="eager"
         />
       </div>
 
-      {/* Left Bio Blurb & Right 3-line Role Stack */}
-      <div className="hero__content">
-        <div className="hero__bio reveal-up">
-          <div className="hero__bio-kicker">Portfolio</div>
-          <h1>
-            {PROFILE.fullName.split(' ').slice(0, 2).join(' ')}
-            <br />
-            {PROFILE.shortName}
-          </h1>
-          <p>{PROFILE.heroBio}</p>
-        </div>
-
-        <div className="hero__roles reveal-up" aria-label="Core roles">
-          {PROFILE.roles.map((role) => (
-            <span key={role}>{role}</span>
-          ))}
-        </div>
+      {/* Bottom-right crisp 3-line role stack */}
+      <div className="hero__roles" aria-label="Core roles">
+        {PROFILE.roles.map((role) => (
+          <span key={role}>{role}</span>
+        ))}
       </div>
+
+      {/* Accessible H1 for SEO/screen readers */}
+      <h1 className="sr-only">{PROFILE.fullName} — CSE Undergraduate, Web &amp; IoT Developer, Robotics Builder</h1>
     </section>
   );
 }

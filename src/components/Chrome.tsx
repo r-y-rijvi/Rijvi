@@ -16,18 +16,23 @@ const NAV_ITEMS = [
   { id: 'lab', label: '3D LAB' },
   { id: 'work', label: 'WORK' },
   { id: 'journal', label: 'JOURNAL' },
-  { id: 'contact', label: 'CONTACT' },
+  { id: 'contact', label: 'CONTACT US' },
+];
+
+const WAVE_HEIGHTS = [
+  5, 8, 12, 7, 15, 22, 11, 18, 25, 14, 9, 20, 27, 16, 10, 24, 19, 13, 28, 15, 11, 22, 14, 8, 17,
+  21, 12, 6, 14, 10, 7, 4,
 ];
 
 export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
-  const [crossRotation, setCrossRotation] = useState(0);
+  const [scrolledHalf, setScrolledHalf] = useState(false);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
-      setCrossRotation((window.scrollY * 0.16) % 360);
+      setScrolledHalf(window.scrollY > window.innerHeight * 1.4);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -78,9 +83,7 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
 
   useEffect(() => {
     return () => {
-      if (audioRef.current) {
-        audioRef.current.ctx.close().catch(() => {});
-      }
+      if (audioRef.current) audioRef.current.ctx.close().catch(() => {});
     };
   }, []);
 
@@ -95,7 +98,7 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
 
   return (
     <div className={onRedBand ? 'chrome-on-red' : ''}>
-      {/* Top-Left Sharp Cybersigilism Brand Emblem */}
+      {/* Top-Left Floating 3D-Rotating White Winged Sigil (NO box!) */}
       <a
         href="#home"
         className="chrome-brand"
@@ -106,10 +109,9 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
         aria-label="Back to top"
       >
         <CircuitSigil className="chrome-brand__sigil" />
-        <span className="chrome-brand__label">{PROFILE.shortName}</span>
       </a>
 
-      {/* Top-Right Two-Column Minimal Navigation */}
+      {/* Top-Right Pure Floating Two-Column Minimal Navigation (NO box!) */}
       <nav className="chrome-nav" aria-label="Primary navigation">
         <div className="chrome-nav__col">
           {NAV_ITEMS.map((item) => (
@@ -119,20 +121,44 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
               className="chrome-nav__link"
               onClick={() => handleNavClick(item.id)}
             >
-              <span className="chrome-nav__plus">+</span>
-              {item.label}
+              <span className="chrome-nav__sans">{item.label}</span>
+              <span className="chrome-nav__script" aria-hidden="true">
+                {item.label}
+              </span>
+              <span className="chrome-nav__plus" aria-hidden="true">
+                +
+              </span>
             </button>
           ))}
         </div>
         <div className="chrome-nav__col">
           <a
             className="chrome-nav__link"
+            href={PROFILE.instagramUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className="chrome-nav__sans">INSTAGRAM</span>
+            <span className="chrome-nav__script" aria-hidden="true">
+              Instagram
+            </span>
+            <span className="chrome-nav__plus" aria-hidden="true">
+              +
+            </span>
+          </a>
+          <a
+            className="chrome-nav__link"
             href={PROFILE.githubUrl}
             target="_blank"
             rel="noreferrer"
           >
-            <span className="chrome-nav__plus">+</span>
-            GITHUB
+            <span className="chrome-nav__sans">GITHUB</span>
+            <span className="chrome-nav__script" aria-hidden="true">
+              GitHub
+            </span>
+            <span className="chrome-nav__plus" aria-hidden="true">
+              +
+            </span>
           </a>
           <a
             className="chrome-nav__link"
@@ -140,8 +166,13 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
             target="_blank"
             rel="noreferrer"
           >
-            <span className="chrome-nav__plus">+</span>
-            LINKEDIN
+            <span className="chrome-nav__sans">LINKEDIN</span>
+            <span className="chrome-nav__script" aria-hidden="true">
+              LinkedIn
+            </span>
+            <span className="chrome-nav__plus" aria-hidden="true">
+              +
+            </span>
           </a>
           <a
             className="chrome-nav__link"
@@ -149,12 +180,13 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
             target="_blank"
             rel="noreferrer"
           >
-            <span className="chrome-nav__plus">+</span>
-            CODECHEF
-          </a>
-          <a className="chrome-nav__link" href={`mailto:${PROFILE.email}`}>
-            <span className="chrome-nav__plus">+</span>
-            EMAIL
+            <span className="chrome-nav__sans">CODECHEF</span>
+            <span className="chrome-nav__script" aria-hidden="true">
+              CodeChef
+            </span>
+            <span className="chrome-nav__plus" aria-hidden="true">
+              +
+            </span>
           </a>
         </div>
       </nav>
@@ -176,6 +208,9 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
           </button>
         ))}
         <div className="mobile-menu-socials">
+          <a href={PROFILE.instagramUrl} target="_blank" rel="noreferrer">
+            INSTAGRAM
+          </a>
           <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer">
             GITHUB
           </a>
@@ -185,11 +220,10 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
           <a href={PROFILE.codechefUrl} target="_blank" rel="noreferrer">
             CODECHEF
           </a>
-          <a href={`mailto:${PROFILE.email}`}>EMAIL</a>
         </div>
       </div>
 
-      {/* Bottom-Left Equalizer Sound Wave */}
+      {/* Bottom-Left Delicate 32-Bar Crimson Waveform Equalizer */}
       <button
         type="button"
         className={`sound-wave ${soundOn ? '' : 'is-off'}`}
@@ -197,14 +231,19 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
         aria-label={soundOn ? 'Mute ambient drone' : 'Enable ambient drone'}
         title={soundOn ? 'Sound On' : 'Sound Off'}
       >
-        <span className="sound-wave__bar" />
-        <span className="sound-wave__bar" />
-        <span className="sound-wave__bar" />
-        <span className="sound-wave__bar" />
-        <span className="sound-wave__bar" />
+        {WAVE_HEIGHTS.map((h, i) => (
+          <span
+            key={i}
+            className="sound-wave__bar"
+            style={{
+              height: `${h}px`,
+              animationDelay: `${(i % 9) * 0.11}s`,
+            }}
+          />
+        ))}
       </button>
 
-      {/* Bottom-Right Floating Status Pill with GENERATED avatar (no real photo!) */}
+      {/* Bottom-Right Floating Status Pill */}
       <a
         href={PROFILE.whatsappUrl}
         target="_blank"
@@ -224,23 +263,15 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
         </span>
       </a>
 
-      {/* Bottom Fixed Ledger Ruler */}
+      {/* Full-Width Bottom Fixed Black Ledger Bar (+ -> × on scroll) */}
       <div className="ledger-bar" aria-hidden="true">
-        <span className="ledger-bar__cross" style={{ transform: `rotate(${crossRotation}deg)` }}>
-          +
-        </span>
+        <span className={`ledger-bar__cross ${scrolledHalf ? 'is-x' : ''}`}>+</span>
         <span>TENSION</span>
-        <span className="ledger-bar__cross" style={{ transform: `rotate(${-crossRotation}deg)` }}>
-          +
-        </span>
+        <span className={`ledger-bar__cross ${scrolledHalf ? 'is-x' : ''}`}>+</span>
         <span>IMMERSION</span>
-        <span className="ledger-bar__cross" style={{ transform: `rotate(${crossRotation}deg)` }}>
-          +
-        </span>
+        <span className={`ledger-bar__cross ${scrolledHalf ? 'is-x' : ''}`}>+</span>
         <span>IMPACT</span>
-        <span className="ledger-bar__cross" style={{ transform: `rotate(${-crossRotation}deg)` }}>
-          +
-        </span>
+        <span className={`ledger-bar__cross ${scrolledHalf ? 'is-x' : ''}`}>+</span>
       </div>
     </div>
   );

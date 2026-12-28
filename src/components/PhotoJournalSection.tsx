@@ -1,10 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { PHOTO_JOURNAL, PROFILE } from '../data/portfolio';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export function PhotoJournalSection() {
+  const gridRef = useRef<HTMLDivElement | null>(null);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const active = selectedIdx !== null ? PHOTO_JOURNAL[selectedIdx] : null;
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Staggered vertical parallax lift on middle column matching meermohsin.me frames 29–30
+      const midCards = gridRef.current?.querySelectorAll('.journal__card:nth-child(3n + 2)');
+      midCards?.forEach((card) => {
+        gsap.fromTo(
+          card,
+          { y: 24 },
+          {
+            y: -68,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: gridRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.7,
+            },
+          }
+        );
+      });
+    }, gridRef);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -32,7 +62,9 @@ export function PhotoJournalSection() {
       <section id="journal" className="journal" aria-label="Visual Journal">
         <div className="journal__header reveal-up">
           <h2 className="journal__title">
-            Visual <span>Journal</span>
+            VISUAL
+            <br />
+            <span>Journal</span>
           </h2>
           <p className="journal__intro">
             High-contrast sky studies, lunar phases, and night light captured between builds and
@@ -40,11 +72,12 @@ export function PhotoJournalSection() {
           </p>
         </div>
 
-        <div className="journal__grid">
+        <div ref={gridRef} className="journal__grid">
           {PHOTO_JOURNAL.map((photo, idx) => (
             <button
               key={photo.id}
               type="button"
+              data-cursor="view"
               className="journal__card reveal-up"
               onClick={() => setSelectedIdx(idx)}
             >
@@ -58,7 +91,7 @@ export function PhotoJournalSection() {
         </div>
       </section>
 
-      {/* Fullscreen Frosted Crimson Modal Reader (matching meermohsin.me) */}
+      {/* Fullscreen Frosted Crimson Modal Reader */}
       {active && selectedIdx !== null && (
         <div className="photo-modal" role="dialog" aria-modal="true" aria-label={active.title}>
           <div className="photo-modal__left">

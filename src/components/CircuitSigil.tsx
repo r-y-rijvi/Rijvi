@@ -3,56 +3,39 @@ interface SigilProps {
 }
 
 /**
- * Original sharp geometric eye/wing circuit emblem — reinterprets the
- * reference site's cybersigilism crest into a precision robotics optic mark.
+ * Symmetrical sharp winged cybersigilism mark echoing the spinning 3D emblem
+ * on meermohsin.me (top-left white 3D spinner & massive crimson footer crest).
  */
 export function CircuitSigil({ className }: SigilProps) {
   return (
     <svg
       className={className}
-      viewBox="0 0 220 120"
-      fill="none"
+      viewBox="0 0 220 190"
+      fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {/* Sharp outer wing-circuit arcs */}
-      <path
-        d="M6 60C36 42 64 26 110 20C156 26 184 42 214 60C184 78 156 94 110 100C64 94 36 78 6 60Z"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinejoin="miter"
-      />
-      <path
-        d="M28 60C54 44 76 34 110 30C144 34 166 44 192 60C166 76 144 86 110 90C76 86 54 76 28 60Z"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeOpacity="0.6"
-      />
-      {/* Needle crown & lower spire */}
-      <path d="M110 2L116 32L110 26L104 32L110 2Z" fill="currentColor" />
-      <path d="M110 118L116 88L110 94L104 88L110 118Z" fill="currentColor" />
-      {/* Lateral circuit barbs */}
-      <path d="M16 40L44 48L24 54" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M204 40L176 48L196 54" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M16 80L44 72L24 66" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M204 80L176 72L196 66" stroke="currentColor" strokeWidth="1.6" />
-      {/* Central optic aperture */}
-      <path
-        d="M72 60C86 43 134 43 148 60C134 77 86 77 72 60Z"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <circle cx="110" cy="60" r="10.5" fill="currentColor" />
-      <circle cx="110" cy="60" r="4" fill="#ffffff" fillOpacity="0.9" />
+      {/* Left sharp gothic wing */}
+      <path d="M108 92C96 86 80 76 62 56C46 38 30 22 12 8C26 30 34 48 42 64C26 56 14 52 4 50C22 66 40 80 62 88C40 90 22 96 10 108C30 102 48 100 66 102C48 118 36 140 28 168C46 144 64 126 84 114C78 134 74 156 76 182C86 154 96 128 108 108Z" />
+      <path d="M106 88C94 64 78 36 68 6C74 36 78 58 84 78C72 56 58 40 46 30C58 52 68 70 84 86Z" />
+      <path d="M98 112C88 128 74 148 56 164C76 152 90 136 102 120Z" />
+      {/* Right mirror sharp gothic wing */}
+      <g transform="translate(220,0) scale(-1,1)">
+        <path d="M108 92C96 86 80 76 62 56C46 38 30 22 12 8C26 30 34 48 42 64C26 56 14 52 4 50C22 66 40 80 62 88C40 90 22 96 10 108C30 102 48 100 66 102C48 118 36 140 28 168C46 144 64 126 84 114C78 134 74 156 76 182C86 154 96 128 108 108Z" />
+        <path d="M106 88C94 64 78 36 68 6C74 36 78 58 84 78C72 56 58 40 46 30C58 52 68 70 84 86Z" />
+        <path d="M98 112C88 128 74 148 56 164C76 152 90 136 102 120Z" />
+      </g>
+      {/* Center diamond spine */}
+      <path d="M110 66L118 96L110 128L102 96Z" />
     </svg>
   );
 }
 
 /**
- * Radial spiky geometric crest rotating around the pre-footer CTA circle.
+ * Radial spiky gothic sigil ring rotating around the pre-footer CTA circle.
  */
 export function SpikyRing({ className }: SigilProps) {
-  const rays = Array.from({ length: 36 }, (_, i) => i * 10);
+  const spikes = Array.from({ length: 32 }, (_, i) => i * 11.25);
   return (
     <svg
       className={className}
@@ -61,33 +44,27 @@ export function SpikyRing({ className }: SigilProps) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <circle
-        cx="160"
-        cy="160"
-        r="116"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeOpacity="0.35"
-      />
-      {rays.map((deg) => {
-        const isMajor = deg % 30 === 0;
-        const inner = isMajor ? 104 : 116;
-        const outer = isMajor ? 156 : 134;
+      <circle cx="160" cy="160" r="108" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.65" />
+      <circle cx="160" cy="160" r="120" stroke="currentColor" strokeWidth="0.7" strokeOpacity="0.35" strokeDasharray="4 6" />
+      {spikes.map((deg, idx) => {
+        const isMajor = idx % 4 === 0;
+        const inner = isMajor ? 98 : 108;
+        const outer = isMajor ? 158 : idx % 2 === 0 ? 138 : 124;
         const rad = (deg * Math.PI) / 180;
-        const x1 = 160 + Math.cos(rad) * inner;
-        const y1 = 160 + Math.sin(rad) * inner;
+        const perp = rad + Math.PI / 2;
+        const w = isMajor ? 4.5 : 2;
+        const x1 = 160 + Math.cos(rad) * inner + Math.cos(perp) * w;
+        const y1 = 160 + Math.sin(rad) * inner + Math.sin(perp) * w;
         const x2 = 160 + Math.cos(rad) * outer;
         const y2 = 160 + Math.sin(rad) * outer;
+        const x3 = 160 + Math.cos(rad) * inner - Math.cos(perp) * w;
+        const y3 = 160 + Math.sin(rad) * inner - Math.sin(perp) * w;
         return (
-          <line
+          <polygon
             key={deg}
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            stroke="currentColor"
-            strokeWidth={isMajor ? 2 : 1}
-            strokeOpacity={isMajor ? 0.9 : 0.42}
+            points={`${x1},${y1} ${x2},${y2} ${x3},${y3}`}
+            fill="currentColor"
+            opacity={isMajor ? 0.95 : 0.62}
           />
         );
       })}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { AmbientCanvas } from './components/AmbientCanvas';
+import { FluidCursor } from './components/FluidCursor';
 import { Preloader } from './components/Preloader';
 import { Chrome } from './components/Chrome';
 import { HeroSection } from './components/HeroSection';
@@ -24,19 +24,19 @@ export default function App() {
   const [activeModel, setActiveModel] = useState<'lfr' | 'city'>('lfr');
 
   const lenisRef = useRef<Lenis | null>(null);
-  const cursorRef = useRef<HTMLDivElement | null>(null);
 
   const handleDone = useCallback(() => {
     setLoaded(true);
+    window.setTimeout(() => ScrollTrigger.refresh(), 120);
   }, []);
 
-  // Smooth scrolling via Lenis + ScrollTrigger sync
+  // Silky Lenis inertia scrolling synced directly with GSAP ScrollTrigger
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.25,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -56,17 +56,17 @@ export default function App() {
     };
   }, []);
 
-  // Scroll-reveal choreography
+  // Generic section reveals + refresh after fonts/images settle
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('.reveal-up').forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 34, opacity: 0 },
+          { y: 36, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.9,
+            duration: 0.95,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: el,
@@ -78,10 +78,15 @@ export default function App() {
       });
     });
 
-    return () => ctx.revert();
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener('load', onLoad);
+    return () => {
+      window.removeEventListener('load', onLoad);
+      ctx.revert();
+    };
   }, [loaded]);
 
-  // Invert chrome ink to black only when over the solid crimson #990000 stats band
+  // Invert chrome ink to black over solid crimson #990000 stats & torn-paper bands
   useEffect(() => {
     const checkBand = () => {
       const redEls = document.querySelectorAll<HTMLElement>('[data-red-band="true"]');
@@ -102,51 +107,11 @@ export default function App() {
     };
   }, []);
 
-  // Custom sharp crimson arrow cursor matching meermohsin.me
-  useEffect(() => {
-    const fine = window.matchMedia('(pointer: fine)').matches;
-    if (!fine) return;
-
-    document.body.classList.add('has-custom-cursor');
-    const cursor = cursorRef.current;
-    if (!cursor) return;
-
-    let raf = 0;
-    const pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    const target = { x: pos.x, y: pos.y };
-
-    const onMove = (e: PointerEvent) => {
-      target.x = e.clientX;
-      target.y = e.clientY;
-      const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
-      const interactive = Boolean(el?.closest('a, button, input, textarea, [role="button"]'));
-      const onRed = Boolean(el?.closest('[data-red-band="true"], .contact-drawer, .preloader'));
-      cursor.classList.toggle('is-hover', interactive);
-      cursor.classList.toggle('is-on-red', onRed);
-    };
-
-    const tick = () => {
-      pos.x += (target.x - pos.x) * 0.28;
-      pos.y += (target.y - pos.y) * 0.28;
-      cursor.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
-      raf = requestAnimationFrame(tick);
-    };
-
-    window.addEventListener('pointermove', onMove, { passive: true });
-    tick();
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', onMove);
-      document.body.classList.remove('has-custom-cursor');
-    };
-  }, []);
-
   const handleNavigate = (id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: 0, duration: 1.1 });
+      lenisRef.current.scrollTo(target, { offset: 0, duration: 1.2 });
     } else {
       target.scrollIntoView({ behavior: 'smooth' });
     }
@@ -160,13 +125,8 @@ export default function App() {
   return (
     <>
       {!loaded && <Preloader onDone={handleDone} />}
-      <AmbientCanvas />
+      <FluidCursor />
       <div className="grain-overlay" aria-hidden="true" />
-      <div ref={cursorRef} className="custom-cursor" aria-hidden="true">
-        <svg className="custom-cursor__arrow" viewBox="0 0 28 28" fill="currentColor">
-          <path d="M3 2L24 11L13.5 14L10.5 24.5L3 2Z" />
-        </svg>
-      </div>
 
       <Chrome
         onNavigate={handleNavigate}
@@ -178,8 +138,8 @@ export default function App() {
         <HeroSection />
         <AboutAndStats />
         <CapabilitiesSection />
-        <Lab3DSection activeModel={activeModel} onSelectModel={setActiveModel} />
         <WorkShowcase onOpen3DModel={handleOpen3DModel} />
+        <Lab3DSection activeModel={activeModel} onSelectModel={setActiveModel} />
         <JourneySection />
         <PhotoJournalSection />
         <RecognitionsSection />

@@ -56,6 +56,7 @@ export const PROFILE = {
   linkedinUrl: 'https://www.linkedin.com/in/ragiv-yesar-rijvi-57a107442',
   codechefUrl: 'https://www.codechef.com/users/rijvi5060',
   githubUrl: 'https://github.com/r-y-rijvi',
+  instagramUrl: 'https://www.instagram.com/tyrannosaurus_____rex/?__pwa=1',
   roles: ['CSE UNDERGRADUATE', 'WEB & IOT DEVELOPER', 'ROBOTICS BUILDER'],
   university: 'Daffodil International University',
   degree: 'BSc in Computer Science & Engineering (Ongoing)',
