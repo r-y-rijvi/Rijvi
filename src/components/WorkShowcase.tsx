@@ -11,20 +11,10 @@ interface WorkShowcaseProps {
 }
 
 /**
- * Exact replica of meermohsin.me's Mp(offset) pinned depth-stack animation:
- * offset === 0  -> center crisp scale 1, opacity 1
- * offset === -1 -> top peek scale 0.3, opacity 0.4
- * offset === +1 -> bottom peek scale 0.3, opacity 0.4
- * All 5 cards slide smoothly as ScrollTrigger scrubs 0 -> Hs*100%.
+ * Exact 3D album-flip scroll showcase matching rec_140838 (0.0s–5.8s)!
+ * Every single wheel tick smoothly rotates/scales/lifts the stacked album cards
+ * continuously in 3D perspective (rotateX, yPercent, scale, opacity) — no stiff snapping.
  */
-function slotStyle(delta: number) {
-  if (delta === 0) return { yPercent: 0, scale: 1, opacity: 1, zIndex: 10, pointerEvents: 'auto' as const };
-  if (delta === -1) return { yPercent: -102, scale: 0.34, opacity: 0.42, zIndex: 4, pointerEvents: 'auto' as const };
-  if (delta === 1) return { yPercent: 102, scale: 0.34, opacity: 0.42, zIndex: 4, pointerEvents: 'auto' as const };
-  if (delta <= -2) return { yPercent: -160, scale: 0.12, opacity: 0, zIndex: 1, pointerEvents: 'none' as const };
-  return { yPercent: 160, scale: 0.12, opacity: 0, zIndex: 1, pointerEvents: 'none' as const };
-}
-
 export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
@@ -32,6 +22,7 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
   const drawerImgRef = useRef<HTMLImageElement | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const ringRef = useRef<SVGCircleElement | null>(null);
+  const bgRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLDivElement | null>(null);
   const descRef = useRef<HTMLParagraphElement | null>(null);
 
@@ -43,54 +34,60 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
   const circumference = 2 * Math.PI * radius;
   const active = PROJECTS[activeIndex];
 
-  // Continuous ScrollTrigger depth-stack choreography across all 5 project cards
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
 
+    const applyAlbumPositions = (continuousIdx: number) => {
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return;
+        const d = i - continuousIdx; // fractional distance from active album card!
+        const absD = Math.abs(d);
+
+        // Smooth 3D album-flip geometry (matches rec_140838 peeking cards above/below)
+        const yPercent = d * 68;
+        const scale = Math.max(0.24, 1 - Math.min(absD, 1.4) * 0.62);
+        const rotateX = Math.max(-52, Math.min(52, d * -38));
+        const opacity = absD > 1.75 ? 0 : Math.max(0, 1 - absD * 0.58);
+        const zIndex = Math.round(20 - absD * 8);
+
+        gsap.set(card, {
+          yPercent,
+          scale,
+          rotateX,
+          opacity,
+          zIndex,
+          transformPerspective: 1200,
+          transformOrigin: d < 0 ? 'center bottom' : 'center top',
+          force3D: true,
+        });
+        card.style.pointerEvents = absD < 1.35 ? 'auto' : 'none';
+      });
+    };
+
     const mm = gsap.matchMedia();
     mm.add('(min-width: 861px)', () => {
-      // Initial card stack layout
-      cardRefs.current.forEach((card, idx) => {
-        if (!card) return;
-        const s = slotStyle(idx);
-        gsap.set(card, { yPercent: s.yPercent, scale: s.scale, opacity: s.opacity, zIndex: s.zIndex });
-      });
+      applyAlbumPositions(0);
 
       const st = ScrollTrigger.create({
         trigger: el,
         start: 'top top',
-        end: `+=${PROJECTS.length * 95}%`,
+        end: `+=${PROJECTS.length * 105}%`,
         pin: true,
         scrub: 0.25,
         anticipatePin: 1,
+        invalidateOnRefresh: true,
         onUpdate: (self) => {
           const total = PROJECTS.length;
-          const pos = self.progress * (total - 1);
-          const idx = Math.min(total - 1, Math.max(0, Math.round(pos)));
-          const frac = self.progress * total - Math.floor(self.progress * total);
+          const continuous = self.progress * (total - 1);
+          applyAlbumPositions(continuous);
 
-          cardRefs.current.forEach((card, i) => {
-            if (!card) return;
-            const d = i - idx;
-            const s = slotStyle(d);
-            gsap.to(card, {
-              yPercent: s.yPercent,
-              scale: s.scale,
-              opacity: s.opacity,
-              duration: 0.55,
-              ease: 'power3.out',
-              overwrite: true,
-            });
-            card.style.zIndex = String(s.zIndex);
-            card.style.pointerEvents = s.pointerEvents;
-          });
-
+          const nearest = Math.min(total - 1, Math.max(0, Math.round(continuous)));
+          const localFrac = Math.min(1, Math.max(0.05, self.progress * total - Math.floor(self.progress * total)));
           if (ringRef.current) {
-            ringRef.current.style.strokeDashoffset = String(circumference * (1 - Math.max(0.08, frac)));
+            ringRef.current.style.strokeDashoffset = String(circumference * (1 - localFrac));
           }
-
-          setActiveIndex((cur) => (cur !== idx ? idx : cur));
+          setActiveIndex((cur) => (cur !== nearest ? nearest : cur));
         },
       });
       triggerRef.current = st;
@@ -104,52 +101,34 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
     return () => mm.revert();
   }, [circumference]);
 
-  // Animate title & description words upward on every project change (exact PM() in ref_anim_1.txt!)
+  // Smooth word-by-word title/desc reveal & ambient bg pulse when active project changes
   useEffect(() => {
-    const titleWords = textRef.current?.querySelectorAll('.w-word');
-    const descWords = descRef.current?.querySelectorAll('.w-word');
-    if (titleWords?.length) {
-      gsap.fromTo(
-        titleWords,
-        { y: 38, opacity: 0 },
-        { y: 0, opacity: 1, stagger: 0.04, duration: 0.45, ease: 'power3.out', overwrite: true }
-      );
+    const tWords = textRef.current?.querySelectorAll('.w-word');
+    const dWords = descRef.current?.querySelectorAll('.w-word');
+    if (tWords?.length) {
+      gsap.fromTo(tWords, { y: 36, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.04, duration: 0.45, ease: 'power3.out', overwrite: true });
     }
-    if (descWords?.length) {
-      gsap.fromTo(
-        descWords,
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, stagger: 0.016, duration: 0.35, ease: 'power2.out', overwrite: true }
-      );
+    if (dWords?.length) {
+      gsap.fromTo(dWords, { y: 22, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.015, duration: 0.35, ease: 'power2.out', overwrite: true });
+    }
+    if (bgRef.current) {
+      gsap.fromTo(bgRef.current, { opacity: 0.14 }, { opacity: 0.46, duration: 0.65, ease: 'power2.out', overwrite: true });
     }
   }, [activeIndex]);
 
-  // Left-side 48vw frosted Case Study drawer clip-path entrance (exact HM() in ref_anim_1.txt!)
+  // Left-side 48vw frosted-glass Case Study drawer clip-path entrance
   useEffect(() => {
     if (!drawerProject) return;
     document.body.style.overflow = 'hidden';
     const d = drawerRef.current;
     const im = drawerImgRef.current;
     if (d) {
-      gsap.fromTo(
-        d,
-        { clipPath: 'inset(100% 0% 0% 0%)' },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.05, ease: 'power4.inOut' }
-      );
-      gsap.fromTo(
-        d.querySelectorAll('.cd-anim'),
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, stagger: 0.07, duration: 0.75, delay: 0.42, ease: 'power3.out' }
-      );
+      gsap.fromTo(d, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.95, ease: 'power4.inOut' });
+      gsap.fromTo(d.querySelectorAll('.cd-anim'), { y: 38, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.07, duration: 0.7, delay: 0.38, ease: 'power3.out' });
     }
     if (im) {
-      gsap.fromTo(
-        im,
-        { clipPath: 'inset(45% 45% 45% 45%)', opacity: 0 },
-        { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.15, delay: 0.25, ease: 'power4.inOut' }
-      );
+      gsap.fromTo(im, { clipPath: 'inset(45% 45% 45% 45%)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.05, delay: 0.22, ease: 'power4.inOut' });
     }
-
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeDrawer();
     };
@@ -162,16 +141,8 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
 
   const closeDrawer = () => {
     const d = drawerRef.current;
-    if (!d) {
-      setDrawerProject(null);
-      return;
-    }
-    gsap.to(d, {
-      clipPath: 'inset(100% 0% 0% 0%)',
-      duration: 0.75,
-      ease: 'power4.inOut',
-      onComplete: () => setDrawerProject(null),
-    });
+    if (!d) return setDrawerProject(null);
+    gsap.to(d, { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.7, ease: 'power4.inOut', onComplete: () => setDrawerProject(null) });
   };
 
   const jumpToProject = (idx: number) => {
@@ -192,6 +163,7 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
     <>
       <section id="work" ref={sectionRef} className="work" aria-label="Selected Work">
         <div
+          ref={bgRef}
           className="work__ambient-bg"
           style={{ backgroundImage: `url(${active.coverImage})` }}
           aria-hidden="true"
@@ -200,17 +172,13 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
 
         <div className="work__header">
           <h2>My work</h2>
-          <span className="work__counter-text">
-            {active.index} / 0{PROJECTS.length}
-          </span>
+          <span className="work__counter-text">Scroll to flip album · {active.index} / 0{PROJECTS.length}</span>
         </div>
 
         <div className="work__stage">
           {/* Left Word-by-Word Title */}
           <div className="work__left" ref={textRef}>
-            <div className="work__category">
-              {active.category} · {active.year}
-            </div>
+            <div className="work__category">{active.category} · {active.year}</div>
             <h3 className="work__title" key={`t-${active.id}`}>
               {active.title.split(' ').map((w, i) => (
                 <span key={i} className="w-word-mask">
@@ -221,11 +189,7 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
             <div className="work__event">{active.event}</div>
             <div className="work__actions">
               {active.modelTab && (
-                <button
-                  type="button"
-                  className="work__btn"
-                  onClick={() => launch3D(active.modelTab!)}
-                >
+                <button type="button" className="work__btn" onClick={() => launch3D(active.modelTab!)}>
                   Open 3D <Box size={14} />
                 </button>
               )}
@@ -237,14 +201,12 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
             </div>
           </div>
 
-          {/* Center Absolute 5-Card Depth Stack (matching Mp(offset)!) */}
+          {/* Center 3D Album-Flip Viewport (all 5 cards stacked continuously!) */}
           <div className="work__stack-viewport">
             {PROJECTS.map((proj, idx) => (
               <div
                 key={proj.id}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
+                ref={(el) => { cardRefs.current[idx] = el; }}
                 className="work__stack-card"
                 data-cursor={idx === activeIndex ? 'view' : undefined}
                 onClick={() => {
@@ -257,7 +219,7 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
                 }}
                 role="button"
                 tabIndex={0}
-                aria-label={`${proj.title} case study`}
+                aria-label={`${proj.title} — ${proj.subtitle}`}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     if (idx === activeIndex) {
@@ -278,7 +240,7 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
             ))}
           </div>
 
-          {/* Right Word-by-Word Description & Live SVG Circle Arc */}
+          {/* Right Description & SVG Arc Ruthie Progress Ring */}
           <div className="work__right">
             <p className="work__summary" ref={descRef} key={`s-${active.id}`}>
               {active.summary.split(' ').map((w, i) => (
@@ -325,7 +287,7 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
         </div>
       </section>
 
-      {/* Left-Side 48vw Frosted Glass Case Study Drawer with Clip-Path Unclip */}
+      {/* Left-Side 48vw Frosted Glass Case Study Drawer */}
       {drawerProject && (
         <>
           <div className="backdrop-blur" onClick={closeDrawer} />
@@ -342,9 +304,7 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
                   ref={drawerImgRef}
                   src={drawerProject.gallery[galleryIdx].src}
                   alt={drawerProject.gallery[galleryIdx].caption}
-                  style={{
-                    objectPosition: drawerProject.gallery[galleryIdx].position || 'center center',
-                  }}
+                  style={{ objectPosition: drawerProject.gallery[galleryIdx].position || 'center center' }}
                 />
               </div>
               <button
@@ -358,27 +318,19 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
             </div>
 
             <div className="case-drawer__body">
-              <div className="photo-modal__meta cd-anim">
-                {drawerProject.event} · {drawerProject.year}
-              </div>
+              <div className="photo-modal__meta cd-anim">{drawerProject.event} · {drawerProject.year}</div>
               <h3 className="case-drawer__title cd-anim">{drawerProject.title}</h3>
               <p className="case-drawer__overview cd-anim">{drawerProject.overview}</p>
 
               <div className="case-drawer__tags cd-anim">
                 {drawerProject.stack.map((tag) => (
-                  <span key={tag} className="case-drawer__tag">
-                    {tag}
-                  </span>
+                  <span key={tag} className="case-drawer__tag">{tag}</span>
                 ))}
               </div>
 
               <div className="case-drawer__actions cd-anim">
                 {drawerProject.modelTab && (
-                  <button
-                    type="button"
-                    className="case-drawer__live"
-                    onClick={() => launch3D(drawerProject.modelTab!)}
-                  >
+                  <button type="button" className="case-drawer__live" onClick={() => launch3D(drawerProject.modelTab!)}>
                     Inspect Interactive 3D <Box size={15} />
                   </button>
                 )}
@@ -400,11 +352,7 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
                       onClick={() => setGalleryIdx(idx)}
                       aria-label={`View image ${idx + 1}`}
                     >
-                      <img
-                        src={item.src}
-                        alt={item.caption}
-                        style={{ objectPosition: item.position || 'center center' }}
-                      />
+                      <img src={item.src} alt={item.caption} style={{ objectPosition: item.position || 'center center' }} />
                     </button>
                   ))}
                 </div>

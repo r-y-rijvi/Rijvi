@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Faithful replica of meermohsin.me's #fluid2 WebGL Navier-Stokes crimson smoke/ember
- * simulation (wide silky SPLAT_RADIUS 0.032, low CURL 2.2, exponential dissipation)
- * + sharp crimson arrow cursor + contextual spinning "VIEW" ring over project/journal cards.
- * No static glowing dot halo glued to the arrow — pure fluid billowing plumes!
+ * Exact replica of meermohsin.me's #fluid2 Navier-Stokes crimson ribbon-smoke cursor
+ * shader: tight bright crimson radius ((SPLAT_RADIUS/100)*aspect), curl swirls,
+ * premultiplied alpha blending (ONE, ONE_MINUS_SRC_ALPHA), mousemove + mousedown
+ * burst, plus sharp crimson arrow pointer and contextual spinning "VIEW" ring.
  */
 export function FluidCursor() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -24,8 +24,8 @@ export function FluidCursor() {
     if (fine && cursor) {
       document.body.classList.add('has-custom-cursor');
       const tickCursor = () => {
-        pos.x += (target.x - pos.x) * 0.34;
-        pos.y += (target.y - pos.y) * 0.34;
+        pos.x += (target.x - pos.x) * 0.42;
+        pos.y += (target.y - pos.y) * 0.42;
         cursor.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
         cursorRaf = requestAnimationFrame(tickCursor);
       };
@@ -35,83 +35,263 @@ export function FluidCursor() {
     const pointer = {
       x: 0.5,
       y: 0.5,
+      prevX: 0.5,
+      prevY: 0.5,
       dx: 0,
       dy: 0,
       moved: false,
-      lastMoveTs: 0,
+      burst: false,
+      burstX: 0.5,
+      burstY: 0.5,
+      initialized: false,
     };
 
-    const onPointerMove = (e: PointerEvent) => {
-      target.x = e.clientX;
-      target.y = e.clientY;
+    const updateCursorTarget = (clientX: number, clientY: number) => {
+      target.x = clientX;
+      target.y = clientY;
+      if (!cursor) return;
+      const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+      const isView = Boolean(el?.closest('[data-cursor="view"]'));
+      const isInteractive = Boolean(el?.closest('a, button, input, textarea, [role="button"]'));
+      const isRed = Boolean(el?.closest('[data-red-band="true"], .contact-drawer, .preloader'));
+      cursor.classList.toggle('is-view', isView);
+      cursor.classList.toggle('is-hover', isInteractive && !isView);
+      cursor.classList.toggle('is-on-red', isRed);
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      updateCursorTarget(e.clientX, e.clientY);
       const nx = e.clientX / Math.max(1, window.innerWidth);
       const ny = 1 - e.clientY / Math.max(1, window.innerHeight);
-      pointer.dx = (nx - pointer.x) * 1.15;
-      pointer.dy = (ny - pointer.y) * 1.15;
+      if (!pointer.initialized) {
+        pointer.x = nx;
+        pointer.y = ny;
+        pointer.prevX = nx;
+        pointer.prevY = ny;
+        pointer.initialized = true;
+        return;
+      }
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      pointer.prevX = pointer.x;
+      pointer.prevY = pointer.y;
       pointer.x = nx;
       pointer.y = ny;
-      pointer.moved = true;
-      pointer.lastMoveTs = performance.now();
-
-      if (cursor) {
-        const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
-        const isView = Boolean(el?.closest('[data-cursor="view"]'));
-        const isInteractive = Boolean(el?.closest('a, button, input, textarea, [role="button"]'));
-        const isRed = Boolean(el?.closest('[data-red-band="true"], .contact-drawer, .preloader'));
-        cursor.classList.toggle('is-view', isView);
-        cursor.classList.toggle('is-hover', isInteractive && !isView);
-        cursor.classList.toggle('is-on-red', isRed);
-      }
+      let dx = pointer.x - pointer.prevX;
+      let dy = pointer.y - pointer.prevY;
+      if (aspect < 1) dx *= aspect;
+      if (aspect > 1) dy /= aspect;
+      pointer.dx = dx;
+      pointer.dy = dy;
+      pointer.moved = Math.abs(dx) > 0 || Math.abs(dy) > 0;
     };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+    const onMouseDown = (e: MouseEvent) => {
+      pointer.burst = true;
+      pointer.burstX = e.clientX / Math.max(1, window.innerWidth);
+      pointer.burstY = 1 - e.clientY / Math.max(1, window.innerHeight);
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.targetTouches[0];
+      if (!t) return;
+      onMouseMove({ clientX: t.clientX, clientY: t.clientY } as MouseEvent);
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('mousedown', onMouseDown, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
 
     let rafId = 0;
     let cleanupFluid = () => {};
 
-    // Exact silky wide plume params matching meermohsin.me's #fluid2 config
-    const params = {
+    // Calibrated tightly to meermohsin.me's #fluid2: sharp glowing scarlet smoke ribbons!
+    const config = {
       SIM_RESOLUTION: 64,
-      DYE_RESOLUTION: 384,
-      DENSITY_DISSIPATION: 3.4, // exponential decay: rich lasting billowing trails
-      VELOCITY_DISSIPATION: 2.6,
-      PRESSURE: 0.14,
+      DYE_RESOLUTION: 512,
+      DENSITY_DISSIPATION: 3.4,
+      VELOCITY_DISSIPATION: 2.2,
+      PRESSURE: 0.12,
       PRESSURE_ITERATIONS: 8,
-      CURL: 3.2, // silky organic billowing swirls (not jagged micro-noise)
-      SPLAT_RADIUS: 0.028, // wide dramatic crimson plume matching the recording
-      SPLAT_FORCE: 2400,
+      CURL: 18,
+      SPLAT_RADIUS: 0.11, // divided by 100 below -> ~0.0019 aspect-adjusted silky ember ribbon
+      SPLAT_FORCE: 5400,
     };
 
-    const gl = (canvas.getContext('webgl2', { alpha: true, depth: false, stencil: false, antialias: false }) ||
-      canvas.getContext('webgl', { alpha: true, depth: false, stencil: false, antialias: false })) as
-      | WebGL2RenderingContext
-      | WebGLRenderingContext
-      | null;
+    const run2DFallback = () => {
+      const fb = document.createElement('canvas');
+      fb.className = 'fluid-canvas';
+      fb.setAttribute('aria-hidden', 'true');
+      canvas.parentNode?.insertBefore(fb, canvas.nextSibling);
+      canvas.style.display = 'none';
+      const ctx = fb.getContext('2d');
+      if (!ctx) {
+        fb.remove();
+        return;
+      }
 
-    if (gl) {
+      const resize2d = () => {
+        fb.width = window.innerWidth;
+        fb.height = window.innerHeight;
+      };
+      resize2d();
+      window.addEventListener('resize', resize2d);
+
+      interface Puff {
+        x: number;
+        y: number;
+        vx: number;
+        vy: number;
+        r: number;
+        life: number;
+      }
+      const puffs: Puff[] = [];
+      let lx = window.innerWidth * 0.5;
+      let ly = window.innerHeight * 0.5;
+      let hasL = false;
+
+      const emit = (x: number, y: number, vx: number, vy: number, burst = false) => {
+        const count = burst ? 14 : 2;
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = burst ? 2 + Math.random() * 4 : 0.4 + Math.random() * 1.1;
+          puffs.push({
+            x,
+            y,
+            vx: vx * 0.22 + Math.cos(ang) * spd,
+            vy: vy * 0.22 + Math.sin(ang) * spd - 0.35,
+            r: burst ? 20 + Math.random() * 24 : 14 + Math.random() * 16,
+            life: 1,
+          });
+        }
+        if (puffs.length > 260) puffs.splice(0, puffs.length - 260);
+      };
+
+      const on2dMove = (e: MouseEvent) => {
+        if (!hasL) {
+          lx = e.clientX;
+          ly = e.clientY;
+          hasL = true;
+          return;
+        }
+        const dx = e.clientX - lx;
+        const dy = e.clientY - ly;
+        const dist = Math.hypot(dx, dy);
+        const steps = Math.min(8, Math.max(1, Math.floor(dist / 10)));
+        for (let s = 1; s <= steps; s++) {
+          const k = s / steps;
+          emit(lx + dx * k, ly + dy * k, dx / steps, dy / steps);
+        }
+        lx = e.clientX;
+        ly = e.clientY;
+      };
+      const on2dDown = (e: MouseEvent) => emit(e.clientX, e.clientY, 0, 0, true);
+
+      window.addEventListener('mousemove', on2dMove, { passive: true });
+      window.addEventListener('mousedown', on2dDown, { passive: true });
+
+      const loop = () => {
+        ctx.clearRect(0, 0, fb.width, fb.height);
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = puffs.length - 1; i >= 0; i--) {
+          const p = puffs[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+          p.r += 0.72;
+          p.life -= 0.022;
+          if (p.life <= 0) {
+            puffs.splice(i, 1);
+            continue;
+          }
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+          g.addColorStop(0, `rgba(255, 22, 24, ${(p.life * 0.55).toFixed(3)})`);
+          g.addColorStop(0.42, `rgba(175, 0, 0, ${(p.life * 0.28).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+
+      cleanupFluid = () => {
+        window.removeEventListener('mousemove', on2dMove);
+        window.removeEventListener('mousedown', on2dDown);
+        window.removeEventListener('resize', resize2d);
+        fb.remove();
+        canvas.style.display = '';
+      };
+    };
+
+    const gl = (canvas.getContext('webgl2', {
+      alpha: true,
+      depth: false,
+      stencil: false,
+      antialias: false,
+      preserveDrawingBuffer: false,
+    }) ||
+      canvas.getContext('webgl', {
+        alpha: true,
+        depth: false,
+        stencil: false,
+        antialias: false,
+        preserveDrawingBuffer: false,
+      })) as WebGL2RenderingContext | WebGLRenderingContext | null;
+
+    if (!gl) {
+      run2DFallback();
+    } else {
       try {
         const isWebGL2 = 'createVertexArray' in gl;
-        const extFloat = isWebGL2 ? gl.getExtension('EXT_color_buffer_float') : null;
-        const extHalf = !isWebGL2 ? gl.getExtension('OES_texture_half_float') : null;
-        const extLin = isWebGL2
-          ? gl.getExtension('OES_texture_float_linear')
-          : gl.getExtension('OES_texture_half_float_linear');
+        let texType: number;
+        let rgbaFmt: { internal: number; format: number };
+        let rgFmt: { internal: number; format: number };
+        let rFmt: { internal: number; format: number };
+        let supportLinear = false;
 
-        const canRenderHalf = isWebGL2 ? Boolean(extFloat) : Boolean(extHalf);
-        if (!canRenderHalf) throw new Error('No half-float render target support');
+        const testRT = (internal: number, format: number, type: number) => {
+          const t = gl.createTexture()!;
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, internal, 4, 4, 0, format, type, null);
+          const f = gl.createFramebuffer()!;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+          const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+          gl.deleteFramebuffer(f);
+          gl.deleteTexture(t);
+          return ok;
+        };
 
-        const texType = isWebGL2
-          ? (gl as WebGL2RenderingContext).HALF_FLOAT
-          : extHalf!.HALF_FLOAT_OES;
+        if (isWebGL2) {
+          const g2 = gl as WebGL2RenderingContext;
+          g2.getExtension('EXT_color_buffer_float');
+          supportLinear = Boolean(g2.getExtension('OES_texture_float_linear'));
+          texType = g2.HALF_FLOAT;
+          const okRGBA = testRT(g2.RGBA16F, g2.RGBA, texType);
+          if (!okRGBA) throw new Error('WebGL2 RGBA16F not renderable');
+          rgbaFmt = { internal: g2.RGBA16F, format: g2.RGBA };
+          rgFmt = testRT(g2.RG16F, g2.RG, texType) ? { internal: g2.RG16F, format: g2.RG } : rgbaFmt;
+          rFmt = testRT(g2.R16F, g2.RED, texType) ? { internal: g2.R16F, format: g2.RED } : rgFmt;
+        } else {
+          const extHalf = gl.getExtension('OES_texture_half_float');
+          supportLinear = Boolean(gl.getExtension('OES_texture_half_float_linear'));
+          if (!extHalf) throw new Error('No half-float extension');
+          texType = extHalf.HALF_FLOAT_OES;
+          if (!testRT(gl.RGBA, gl.RGBA, texType)) throw new Error('WebGL1 half-float not renderable');
+          rgbaFmt = rgFmt = rFmt = { internal: gl.RGBA, format: gl.RGBA };
+        }
 
-        const rgbaInt = isWebGL2 ? (gl as WebGL2RenderingContext).RGBA16F : gl.RGBA;
-        const rgInt = isWebGL2 ? (gl as WebGL2RenderingContext).RG16F : gl.RGBA;
-        const rgFmt = isWebGL2 ? (gl as WebGL2RenderingContext).RG : gl.RGBA;
-        const rInt = isWebGL2 ? (gl as WebGL2RenderingContext).R16F : gl.RGBA;
-        const rFmt = isWebGL2 ? (gl as WebGL2RenderingContext).RED : gl.RGBA;
-        const filter = extLin ? gl.LINEAR : gl.NEAREST;
+        const filter = supportLinear ? gl.LINEAR : gl.NEAREST;
 
         const resize = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
           canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
           canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
         };
@@ -121,9 +301,7 @@ export function FluidCursor() {
           const s = gl.createShader(type)!;
           gl.shaderSource(s, src);
           gl.compileShader(s);
-          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-            throw new Error(gl.getShaderInfoLog(s) || 'shader compile error');
-          }
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'compile error');
           return s;
         };
 
@@ -132,9 +310,7 @@ export function FluidCursor() {
           gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
           gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
           gl.linkProgram(p);
-          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-            throw new Error(gl.getProgramInfoLog(p) || 'program link error');
-          }
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link error');
           const uniforms: Record<string, WebGLUniformLocation | null> = {};
           const count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
           for (let i = 0; i < count; i++) {
@@ -147,11 +323,7 @@ export function FluidCursor() {
         const baseVert = `
           precision highp float;
           attribute vec2 aPosition;
-          varying vec2 vUv;
-          varying vec2 vL;
-          varying vec2 vR;
-          varying vec2 vT;
-          varying vec2 vB;
+          varying vec2 vUv; varying vec2 vL; varying vec2 vR; varying vec2 vT; varying vec2 vB;
           uniform vec2 texelSize;
           void main () {
             vUv = aPosition * 0.5 + 0.5;
@@ -193,8 +365,7 @@ export function FluidCursor() {
            void main () {
              vec2 coord = vUv - dt * texture2D(uVelocity, vUv).xy * texelSize;
              vec4 result = texture2D(uSource, coord);
-             float decay = 1.0 + dissipation * dt;
-             gl_FragColor = result / decay;
+             gl_FragColor = result / (1.0 + dissipation * dt);
            }`
         );
 
@@ -216,10 +387,8 @@ export function FluidCursor() {
           baseVert,
           `precision highp float;
            varying vec2 vUv; varying vec2 vL; varying vec2 vR; varying vec2 vT; varying vec2 vB;
-           uniform sampler2D uVelocity;
-           uniform sampler2D uCurl;
-           uniform float curl;
-           uniform float dt;
+           uniform sampler2D uVelocity; uniform sampler2D uCurl;
+           uniform float curl; uniform float dt;
            void main () {
              float L = texture2D(uCurl, vL).x;
              float R = texture2D(uCurl, vR).x;
@@ -230,8 +399,7 @@ export function FluidCursor() {
              force /= length(force) + 0.0001;
              force *= curl * C;
              force.y *= -1.0;
-             vec2 vel = texture2D(uVelocity, vUv).xy;
-             gl_FragColor = vec4(vel + force * dt, 0.0, 1.0);
+             gl_FragColor = vec4(texture2D(uVelocity, vUv).xy + force * dt, 0.0, 1.0);
            }`
         );
 
@@ -246,10 +414,10 @@ export function FluidCursor() {
              float T = texture2D(uVelocity, vT).y;
              float B = texture2D(uVelocity, vB).y;
              vec2 C = texture2D(uVelocity, vUv).xy;
-             if (vL.x < 0.0) { L = -C.x; }
-             if (vR.x > 1.0) { R = -C.x; }
-             if (vT.y > 1.0) { T = -C.y; }
-             if (vB.y < 0.0) { B = -C.y; }
+             if (vL.x < 0.0) L = -C.x;
+             if (vR.x > 1.0) R = -C.x;
+             if (vT.y > 1.0) T = -C.y;
+             if (vB.y < 0.0) B = -C.y;
              gl_FragColor = vec4(0.5 * (R - L + T - B), 0.0, 0.0, 1.0);
            }`
         );
@@ -258,26 +426,18 @@ export function FluidCursor() {
           baseVert,
           `precision mediump float;
            varying vec2 vUv;
-           uniform sampler2D uTexture;
-           uniform float value;
-           void main () {
-             gl_FragColor = value * texture2D(uTexture, vUv);
-           }`
+           uniform sampler2D uTexture; uniform float value;
+           void main () { gl_FragColor = value * texture2D(uTexture, vUv); }`
         );
 
         const pressureProg = makeProg(
           baseVert,
           `precision mediump float;
            varying vec2 vUv; varying vec2 vL; varying vec2 vR; varying vec2 vT; varying vec2 vB;
-           uniform sampler2D uPressure;
-           uniform sampler2D uDivergence;
+           uniform sampler2D uPressure; uniform sampler2D uDivergence;
            void main () {
-             float L = texture2D(uPressure, vL).x;
-             float R = texture2D(uPressure, vR).x;
-             float T = texture2D(uPressure, vT).x;
-             float B = texture2D(uPressure, vB).x;
-             float div = texture2D(uDivergence, vUv).x;
-             gl_FragColor = vec4((L + R + B + T - div) * 0.25, 0.0, 0.0, 1.0);
+             float p = (texture2D(uPressure, vL).x + texture2D(uPressure, vR).x + texture2D(uPressure, vB).x + texture2D(uPressure, vT).x - texture2D(uDivergence, vUv).x) * 0.25;
+             gl_FragColor = vec4(p, 0.0, 0.0, 1.0);
            }`
         );
 
@@ -285,19 +445,15 @@ export function FluidCursor() {
           baseVert,
           `precision mediump float;
            varying vec2 vUv; varying vec2 vL; varying vec2 vR; varying vec2 vT; varying vec2 vB;
-           uniform sampler2D uPressure;
-           uniform sampler2D uVelocity;
+           uniform sampler2D uPressure; uniform sampler2D uVelocity;
            void main () {
-             float L = texture2D(uPressure, vL).x;
-             float R = texture2D(uPressure, vR).x;
-             float T = texture2D(uPressure, vT).x;
-             float B = texture2D(uPressure, vB).x;
              vec2 vel = texture2D(uVelocity, vUv).xy;
-             vel.xy -= vec2(R - L, T - B);
+             vel.xy -= vec2(texture2D(uPressure, vR).x - texture2D(uPressure, vL).x, texture2D(uPressure, vT).x - texture2D(uPressure, vB).x);
              gl_FragColor = vec4(vel, 0.0, 1.0);
            }`
         );
 
+        // Premultiplied display shader matching meermohsin.me's exact blend mode
         const displayProg = makeProg(
           baseVert,
           `precision highp float;
@@ -305,28 +461,21 @@ export function FluidCursor() {
            uniform sampler2D uTexture;
            void main () {
              vec3 c = texture2D(uTexture, vUv).rgb;
-             float mag = max(c.r, max(c.g, c.b));
-             float a = smoothstep(0.015, 0.65, mag) * 0.92;
-             // Rich blood-crimson to glowing scarlet flame gradient
-             vec3 col = vec3(
-               clamp(c.r * 1.45, 0.0, 1.0),
-               clamp(c.r * 0.09 + c.g * 0.28, 0.0, 0.4),
-               clamp(c.r * 0.05 + c.b * 0.2, 0.0, 0.28)
-             );
-             gl_FragColor = vec4(col, a);
+             float a = clamp(max(c.r, max(c.g, c.b)), 0.0, 1.0);
+             gl_FragColor = vec4(c, a);
            }`
         );
 
-        const quadBuf = gl.createBuffer()!;
-        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        const qb = gl.createBuffer()!;
+        gl.bindBuffer(gl.ARRAY_BUFFER, qb);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), gl.STATIC_DRAW);
-        const idxBuf = gl.createBuffer()!;
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+        const ib = gl.createBuffer()!;
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW);
         gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
         gl.enableVertexAttribArray(0);
 
-        const makeFBO = (w: number, h: number, intFmt: number, fmt: number, param: number) => {
+        const makeFBO = (w: number, h: number, fmt: { internal: number; format: number }, param: number) => {
           const tex = gl.createTexture()!;
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -334,21 +483,14 @@ export function FluidCursor() {
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, param);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          gl.texImage2D(gl.TEXTURE_2D, 0, intFmt, w, h, 0, fmt, texType, null);
-
+          gl.texImage2D(gl.TEXTURE_2D, 0, fmt.internal, w, h, 0, fmt.format, texType, null);
           const fbo = gl.createFramebuffer()!;
           gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
           gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-            throw new Error('Incomplete FBO');
-          }
           gl.viewport(0, 0, w, h);
           gl.clear(gl.COLOR_BUFFER_BIT);
           return {
-            tex,
-            fbo,
-            w,
-            h,
+            tex, fbo, w, h,
             attach(id: number) {
               gl.activeTexture(gl.TEXTURE0 + id);
               gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -358,17 +500,14 @@ export function FluidCursor() {
         };
 
         type FBO = ReturnType<typeof makeFBO>;
-        const makeDoubleFBO = (w: number, h: number, intFmt: number, fmt: number, param: number) => {
-          let fbo1 = makeFBO(w, h, intFmt, fmt, param);
-          let fbo2 = makeFBO(w, h, intFmt, fmt, param);
+        const makeDouble = (w: number, h: number, fmt: { internal: number; format: number }, param: number) => {
+          let a = makeFBO(w, h, fmt, param);
+          let b = makeFBO(w, h, fmt, param);
           return {
-            w,
-            h,
-            texelSizeX: 1 / w,
-            texelSizeY: 1 / h,
-            get read() { return fbo1; },
-            get write() { return fbo2; },
-            swap() { const t = fbo1; fbo1 = fbo2; fbo2 = t; },
+            w, h, texelSizeX: 1 / w, texelSizeY: 1 / h,
+            get read() { return a; },
+            get write() { return b; },
+            swap() { const t = a; a = b; b = t; },
           };
         };
 
@@ -383,43 +522,53 @@ export function FluidCursor() {
           gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
         };
 
-        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-        const simW = Math.round(params.SIM_RESOLUTION * Math.max(1, aspect));
-        const simH = params.SIM_RESOLUTION;
-        const dyeW = Math.round(params.DYE_RESOLUTION * Math.max(1, aspect));
-        const dyeH = params.DYE_RESOLUTION;
+        const getRes = (base: number) => {
+          let ar = canvas.width / Math.max(1, canvas.height);
+          if (ar < 1) ar = 1 / ar;
+          const min = Math.round(base);
+          const max = Math.round(base * ar);
+          return canvas.width > canvas.height ? { w: max, h: min } : { w: min, h: max };
+        };
 
-        const velocity = makeDoubleFBO(simW, simH, rgInt, rgFmt, filter);
-        const dye = makeDoubleFBO(dyeW, dyeH, rgbaInt, gl.RGBA, filter);
-        const divergence = makeFBO(simW, simH, rInt, rFmt, gl.NEAREST);
-        const curlFbo = makeFBO(simW, simH, rInt, rFmt, gl.NEAREST);
-        const pressure = makeDoubleFBO(simW, simH, rInt, rFmt, gl.NEAREST);
+        const simRes = getRes(config.SIM_RESOLUTION);
+        const dyeRes = getRes(config.DYE_RESOLUTION);
 
-        const splat = (x: number, y: number, dx: number, dy: number, r: number, g: number, b: number, radiusScale = 1) => {
+        const velocity = makeDouble(simRes.w, simRes.h, rgFmt, filter);
+        const dye = makeDouble(dyeRes.w, dyeRes.h, rgbaFmt, filter);
+        const divergence = makeFBO(simRes.w, simRes.h, rFmt, gl.NEAREST);
+        const curlFbo = makeFBO(simRes.w, simRes.h, rFmt, gl.NEAREST);
+        const pressure = makeDouble(simRes.w, simRes.h, rFmt, gl.NEAREST);
+
+        const correctRadius = (rad: number) => {
+          const ar = canvas.width / Math.max(1, canvas.height);
+          return ar > 1 ? rad * ar : rad;
+        };
+
+        const splat = (x: number, y: number, dx: number, dy: number, r: number, g: number, b: number) => {
+          gl.disable(gl.BLEND);
           gl.useProgram(splatProg.prog);
           gl.uniform1i(splatProg.uniforms.uTarget, velocity.read.attach(0));
           gl.uniform1f(splatProg.uniforms.aspectRatio, canvas.width / Math.max(1, canvas.height));
           gl.uniform2f(splatProg.uniforms.point, x, y);
           gl.uniform3f(splatProg.uniforms.color, dx, dy, 0);
-          gl.uniform1f(splatProg.uniforms.radius, params.SPLAT_RADIUS * radiusScale);
+          gl.uniform1f(splatProg.uniforms.radius, correctRadius(config.SPLAT_RADIUS / 100));
           blit(velocity.write);
           velocity.swap();
 
           gl.uniform1i(splatProg.uniforms.uTarget, dye.read.attach(0));
           gl.uniform3f(splatProg.uniforms.color, r, g, b);
-          gl.uniform1f(splatProg.uniforms.radius, params.SPLAT_RADIUS * 1.15 * radiusScale);
           blit(dye.write);
           dye.swap();
         };
 
-        // Dramatic billowing opening sweep so the animation reads instantaneously!
-        splat(0.18, 0.52, 620, 140, 0.85, 0.04, 0.02, 1.3);
-        splat(0.84, 0.44, -600, 110, 0.9, 0.05, 0.03, 1.3);
+        // Crisp initial ember ribbon slash on load
+        splat(0.28, 0.56, 220, 60, 0.95, 0.04, 0.03);
+        splat(0.72, 0.44, -220, -40, 0.95, 0.04, 0.03);
 
         let lastTime = performance.now();
 
         const step = (now: number) => {
-          const dt = Math.min(0.016, Math.max(0.004, (now - lastTime) / 1000));
+          const dt = Math.min(0.0166, Math.max(0.004, (now - lastTime) / 1000));
           lastTime = now;
 
           if (pointer.moved) {
@@ -427,29 +576,25 @@ export function FluidCursor() {
             splat(
               pointer.x,
               pointer.y,
-              pointer.dx * params.SPLAT_FORCE,
-              pointer.dy * params.SPLAT_FORCE,
-              0.78,
-              0.045,
-              0.025,
-              1
+              pointer.dx * config.SPLAT_FORCE,
+              pointer.dy * config.SPLAT_FORCE,
+              0.88 + Math.random() * 0.25,
+              0.01 + Math.random() * 0.03,
+              0.015 + Math.random() * 0.02
             );
-          } else if (now - pointer.lastMoveTs > 900) {
-            // Very slow organic drifting crimson mist wisps even when user pauses mouse
-            const waveX = 0.5 + Math.sin(now * 0.0007) * 0.34;
-            const waveY = 0.5 + Math.cos(now * 0.0009) * 0.24;
-            if (Math.random() < 0.035) {
-              splat(
-                waveX,
-                waveY,
-                Math.cos(now * 0.001) * 140,
-                Math.sin(now * 0.0012) * 140 + 40,
-                0.35,
-                0.02,
-                0.015,
-                1.4
-              );
-            }
+          }
+
+          if (pointer.burst) {
+            pointer.burst = false;
+            splat(
+              pointer.burstX,
+              pointer.burstY,
+              (Math.random() - 0.5) * 800,
+              (Math.random() - 0.5) * 800,
+              2.6,
+              0.08,
+              0.06
+            );
           }
 
           gl.disable(gl.BLEND);
@@ -463,7 +608,7 @@ export function FluidCursor() {
           gl.uniform2f(vorticityProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           gl.uniform1i(vorticityProg.uniforms.uVelocity, velocity.read.attach(0));
           gl.uniform1i(vorticityProg.uniforms.uCurl, curlFbo.attach(1));
-          gl.uniform1f(vorticityProg.uniforms.curl, params.CURL);
+          gl.uniform1f(vorticityProg.uniforms.curl, config.CURL);
           gl.uniform1f(vorticityProg.uniforms.dt, dt);
           blit(velocity.write);
           velocity.swap();
@@ -475,14 +620,14 @@ export function FluidCursor() {
 
           gl.useProgram(clearProg.prog);
           gl.uniform1i(clearProg.uniforms.uTexture, pressure.read.attach(0));
-          gl.uniform1f(clearProg.uniforms.value, params.PRESSURE);
+          gl.uniform1f(clearProg.uniforms.value, config.PRESSURE);
           blit(pressure.write);
           pressure.swap();
 
           gl.useProgram(pressureProg.prog);
           gl.uniform2f(pressureProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           gl.uniform1i(pressureProg.uniforms.uDivergence, divergence.attach(0));
-          for (let i = 0; i < params.PRESSURE_ITERATIONS; i++) {
+          for (let i = 0; i < config.PRESSURE_ITERATIONS; i++) {
             gl.uniform1i(pressureProg.uniforms.uPressure, pressure.read.attach(1));
             blit(pressure.write);
             pressure.swap();
@@ -501,21 +646,21 @@ export function FluidCursor() {
           gl.uniform1i(advectProg.uniforms.uVelocity, vId);
           gl.uniform1i(advectProg.uniforms.uSource, vId);
           gl.uniform1f(advectProg.uniforms.dt, dt);
-          gl.uniform1f(advectProg.uniforms.dissipation, params.VELOCITY_DISSIPATION);
+          gl.uniform1f(advectProg.uniforms.dissipation, config.VELOCITY_DISSIPATION);
           blit(velocity.write);
           velocity.swap();
 
           gl.uniform2f(advectProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           gl.uniform1i(advectProg.uniforms.uVelocity, velocity.read.attach(0));
           gl.uniform1i(advectProg.uniforms.uSource, dye.read.attach(1));
-          gl.uniform1f(advectProg.uniforms.dissipation, params.DENSITY_DISSIPATION);
+          gl.uniform1f(advectProg.uniforms.dissipation, config.DENSITY_DISSIPATION);
           blit(dye.write);
           dye.swap();
 
           gl.clearColor(0, 0, 0, 0);
           gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
           gl.enable(gl.BLEND);
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
           gl.useProgram(displayProg.prog);
           gl.uniform1i(displayProg.uniforms.uTexture, dye.read.attach(0));
           blit(null);
@@ -527,73 +672,16 @@ export function FluidCursor() {
         window.addEventListener('resize', resize);
         cleanupFluid = () => window.removeEventListener('resize', resize);
       } catch {
-        // Fresh 2D billowing crimson smoke plume fallback (wide soft clouds, NOT tiny dot!)
-        const fb = document.createElement('canvas');
-        fb.className = 'fluid-canvas';
-        fb.setAttribute('aria-hidden', 'true');
-        canvas.parentNode?.insertBefore(fb, canvas.nextSibling);
-        canvas.style.display = 'none';
-        const ctx = fb.getContext('2d');
-        if (ctx) {
-          const puffs: { x: number; y: number; vx: number; vy: number; r: number; life: number }[] = [];
-          const resize2d = () => {
-            fb.width = window.innerWidth;
-            fb.height = window.innerHeight;
-          };
-          resize2d();
-          const push2d = (e: PointerEvent) => {
-            for (let i = 0; i < 3; i++) {
-              puffs.push({
-                x: e.clientX + (Math.random() - 0.5) * 18,
-                y: e.clientY + (Math.random() - 0.5) * 18,
-                vx: (Math.random() - 0.5) * 2.2,
-                vy: (Math.random() - 0.5) * 2.2 - 1.1,
-                r: 44 + Math.random() * 52,
-                life: 1,
-              });
-            }
-          };
-          window.addEventListener('pointermove', push2d, { passive: true });
-          window.addEventListener('resize', resize2d);
-          const loop2d = () => {
-            ctx.clearRect(0, 0, fb.width, fb.height);
-            ctx.globalCompositeOperation = 'screen';
-            for (let i = puffs.length - 1; i >= 0; i--) {
-              const p = puffs[i];
-              p.x += p.vx;
-              p.y += p.vy;
-              p.r += 1.65;
-              p.life -= 0.018;
-              if (p.life <= 0) {
-                puffs.splice(i, 1);
-                continue;
-              }
-              const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-              g.addColorStop(0, `rgba(220, 12, 18, ${(p.life * 0.42).toFixed(3)})`);
-              g.addColorStop(0.5, `rgba(130, 0, 0, ${(p.life * 0.22).toFixed(3)})`);
-              g.addColorStop(1, 'rgba(0,0,0,0)');
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            rafId = requestAnimationFrame(loop2d);
-          };
-          rafId = requestAnimationFrame(loop2d);
-          cleanupFluid = () => {
-            window.removeEventListener('pointermove', push2d);
-            window.removeEventListener('resize', resize2d);
-            fb.remove();
-            canvas.style.display = '';
-          };
-        }
+        run2DFallback();
       }
     }
 
     return () => {
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(cursorRaf);
-      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('touchmove', onTouchMove);
       cleanupFluid();
       document.body.classList.remove('has-custom-cursor');
     };

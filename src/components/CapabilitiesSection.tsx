@@ -6,12 +6,23 @@ import { CircuitSigil } from './CircuitSigil';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Exact sequence from rec_143029 (3.4s -> 28.9s):
+ * 1) Red wireframe perspective box draws itself on scroll
+ * 2) LEGACY (giant red Ruthie) with floating mouse-following 3D card +
+ *    user's exact points: 3D Web Developer / Problem Solver / Robotics & IoT Builder
+ * 3) 3D WEB (giant red Ruthie) with exact points:
+ *    Frontend Engineering / Three.js / WebGL / GSAP Animation / Performance Optimization
+ * 4) Full-screen crimson expanding block with falling silhouette ->
+ *    pulls open jagged white-rimmed torn-paper edges with the EXACT quote:
+ *    "The fall was always part of the path." / "And from that point, everything began to rebuild with intention."
+ */
 export function CapabilitiesSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const floatCardRef = useRef<HTMLDivElement | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
-  // Mouse-following 3D perspective preview card (exact uM ticker in ref_anim_1.txt!)
+  // Mouse-following 3D tilted red preview card (exact uM ticker in ref_bundle.js)
   useEffect(() => {
     const el = floatCardRef.current;
     if (!el || window.innerWidth <= 860) return;
@@ -28,18 +39,18 @@ export function CapabilitiesSection() {
     window.addEventListener('mousemove', onMove, { passive: true });
 
     const ticker = () => {
-      rx += (tx - rx) * 0.085;
-      ry += (ty - ry) * 0.085;
-      const ox = ((rx / window.innerWidth) - 0.5) * 44;
-      const oy = ((ry / window.innerHeight) - 0.5) * 28;
-      const rotY = gsap.utils.mapRange(0, window.innerWidth, -24, 24, rx);
-      const rotX = gsap.utils.mapRange(0, window.innerHeight, 16, -16, ry);
+      rx += (tx - rx) * 0.11;
+      ry += (ty - ry) * 0.11;
+      const dx = (rx - window.innerWidth / 2) * 0.22;
+      const dy = (ry - window.innerHeight / 2) * 0.16;
+      const rotY = gsap.utils.mapRange(0, window.innerWidth, -38, 38, rx);
+      const rotX = gsap.utils.mapRange(0, window.innerHeight, 22, -22, ry);
       gsap.set(el, {
-        x: ox,
-        y: oy,
-        rotationY: rotY,
+        x: dx,
+        y: dy,
         rotationX: rotX,
-        transformPerspective: 1200,
+        rotationY: rotY,
+        transformPerspective: 1100,
         transformOrigin: 'center center',
         force3D: true,
       });
@@ -52,14 +63,13 @@ export function CapabilitiesSection() {
     };
   }, []);
 
-  // Pinned ScrollTrigger choreography: wireframe SVG stroke-draw -> ROBOTICS -> 3D WEB -> LEGACY -> Torn-paper banner expansion!
+  // Pinned ScrollTrigger choreography matching rec_143029 frame-by-frame
   useEffect(() => {
     const sec = sectionRef.current;
     if (!sec) return;
 
     const mm = gsap.matchMedia();
     mm.add('(min-width: 861px)', () => {
-      // Measure & hide all wireframe SVG paths so they draw in on scroll
       const lines = sec.querySelectorAll<SVGGeometryElement>('.wire-draw');
       lines.forEach((line) => {
         if (typeof line.getTotalLength === 'function') {
@@ -68,19 +78,17 @@ export function CapabilitiesSection() {
         }
       });
 
-      const titleGroups = sec.querySelectorAll<HTMLElement>('.cap-word-slide');
-      titleGroups.forEach((g, i) => {
-        const chars = g.querySelectorAll('.cap-char');
-        const pts = sec.querySelectorAll(`.cap-pts-${i} .cap-pt`);
-        gsap.set(chars, { yPercent: i === 0 ? 0 : 125, opacity: i === 0 ? 1 : 0 });
-        gsap.set(pts, { yPercent: i === 0 ? 0 : 125, opacity: i === 0 ? 1 : 0 });
-      });
+      // Stage 0: LEGACY visible first; Stage 1: 3D WEB hidden below mask
+      gsap.set('.cap-word-0 .cap-char', { yPercent: 0, opacity: 1 });
+      gsap.set('.cap-pts-0 .cap-pt', { yPercent: 0, opacity: 1 });
+      gsap.set('.cap-word-1 .cap-char', { yPercent: 125, opacity: 0 });
+      gsap.set('.cap-pts-1 .cap-pt', { yPercent: 125, opacity: 0 });
 
-      const banner = sec.querySelector('.torn-overlay');
-      const sil = sec.querySelector('.torn-banner__silhouette');
-      const banLines = sec.querySelectorAll('.torn-line-inner');
-      gsap.set(banner, { yPercent: 100 });
-      gsap.set(banLines, { yPercent: 120 });
+      // Stage 2: Rising crimson block (rec_143029 18.7s) -> pulls jagged torn edges (20.4s)
+      gsap.set('.torn-overlay', { yPercent: 100 });
+      gsap.set('.torn-banner__edge--top', { yPercent: -100 });
+      gsap.set('.torn-banner__edge--bottom', { yPercent: 100 });
+      gsap.set('.torn-line-inner', { yPercent: 125 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -88,39 +96,39 @@ export function CapabilitiesSection() {
           start: 'top top',
           end: '+=460%',
           pin: true,
-          scrub: 0.7,
+          scrub: 0.65,
           anticipatePin: 1,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const p = self.progress;
-            const idx = p < 0.28 ? 0 : p < 0.56 ? 1 : 2;
-            setActiveIdx((cur) => (cur !== idx ? idx : cur));
+            setActiveIdx(self.progress < 0.36 ? 0 : 1);
           },
         },
       });
 
-      // Step 0: Draw red perspective wireframe lines progressively
-      tl.to(lines, { strokeDashoffset: 0, duration: 1.6, stagger: 0.08, ease: 'none' }, 0);
+      // Draw crimson wireframe grid progressively
+      tl.to(lines, { strokeDashoffset: 0, duration: 1.5, stagger: 0.08, ease: 'none' }, 0);
 
-      // Step 1: Slide ROBOTICS out -> 3D WEB in
-      tl.to('.cap-word-0 .cap-char', { yPercent: -125, opacity: 0, stagger: 0.025, duration: 0.7 }, 1.2)
-        .to('.cap-pts-0 .cap-pt', { yPercent: -125, opacity: 0, stagger: 0.03, duration: 0.5 }, 1.2)
-        .to('.cap-word-1 .cap-char', { yPercent: 0, opacity: 1, stagger: 0.03, duration: 0.8, ease: 'power4.out' }, 1.55)
-        .to('.cap-pts-1 .cap-pt', { yPercent: 0, opacity: 1, stagger: 0.035, duration: 0.6, ease: 'power4.out' }, 1.6);
+      // Intro emblem gently shrinks back into top-center behind LEGACY
+      tl.to('.cap-crest-hero', { scale: 0.55, y: -155, opacity: 0.32, duration: 1.2, ease: 'power2.inOut' }, 0.3);
 
-      // Step 2: Slide 3D WEB out -> LEGACY in
-      tl.to('.cap-word-1 .cap-char', { yPercent: -125, opacity: 0, stagger: 0.025, duration: 0.7 }, 2.75)
-        .to('.cap-pts-1 .cap-pt', { yPercent: -125, opacity: 0, stagger: 0.03, duration: 0.5 }, 2.75)
-        .to('.cap-word-2 .cap-char', { yPercent: 0, opacity: 1, stagger: 0.03, duration: 0.8, ease: 'power4.out' }, 3.1)
-        .to('.cap-pts-2 .cap-pt', { yPercent: 0, opacity: 1, stagger: 0.035, duration: 0.6, ease: 'power4.out' }, 3.15);
+      // Transition LEGACY -> 3D WEB (rec_143029 10.2s–17.0s)
+      tl.to('.cap-word-0 .cap-char', { yPercent: -125, opacity: 0, stagger: 0.025, duration: 0.65 }, 1.65)
+        .to('.cap-pts-0 .cap-pt', { yPercent: -125, opacity: 0, stagger: 0.03, duration: 0.55 }, 1.65)
+        .to('.cap-word-1 .cap-char', { yPercent: 0, opacity: 1, stagger: 0.03, duration: 0.75, ease: 'power4.out' }, 2.05)
+        .to('.cap-pts-1 .cap-pt', { yPercent: 0, opacity: 1, stagger: 0.035, duration: 0.6, ease: 'power4.out' }, 2.1);
 
-      // Step 3: Torn-paper crimson banner rises full-screen from bottom with rising silhouette & masked quote
-      tl.to(banner, { yPercent: 0, duration: 1.35, ease: 'power3.inOut' }, 4.1)
-        .fromTo(sil, { y: 80 }, { y: -20, duration: 1.2, ease: 'power2.out' }, 4.25)
-        .to(banLines, { yPercent: 0, stagger: 0.08, duration: 0.75, ease: 'power3.out' }, 4.65);
+      // Crimson full-screen fall block rises over 3D WEB (rec_143029 18.7s)
+      tl.to('.torn-overlay', { yPercent: 0, duration: 1.15, ease: 'power3.inOut' }, 3.15)
+        .fromTo('.torn-banner__silhouette', { y: -70, scale: 0.92 }, { y: 18, scale: 1.04, duration: 1.6, ease: 'power2.out' }, 3.25)
+        // White-rimmed jagged torn paper edges slide inward to frame the quote banner (rec_143029 20.4s)
+        .to('.torn-banner__edge--top', { yPercent: 0, duration: 0.85, ease: 'power3.out' }, 4.0)
+        .to('.torn-banner__edge--bottom', { yPercent: 0, duration: 0.85, ease: 'power3.out' }, 4.0)
+        // Quote lines reveal cleanly upward
+        .to('.torn-line-inner', { yPercent: 0, stagger: 0.07, duration: 0.65, ease: 'power3.out' }, 4.25)
+        // Hold briefly so user reads the exact quote comfortably
+        .to({}, { duration: 0.55 });
 
-      return () => {
-        tl.kill();
-      };
+      return () => tl.kill();
     });
 
     return () => mm.revert();
@@ -130,7 +138,7 @@ export function CapabilitiesSection() {
 
   return (
     <section id="skills" ref={sectionRef} className="capabilities-pin">
-      {/* Animated red perspective wireframe box (draws itself on scroll!) */}
+      {/* Animated crimson perspective wireframe box */}
       <svg
         className="capabilities__wireframe"
         viewBox="0 0 1440 900"
@@ -143,16 +151,22 @@ export function CapabilitiesSection() {
         <line className="wire-draw" x1="1380" y1="60" x2="60" y2="840" stroke="#d60407" strokeWidth="0.9" />
         <line className="wire-draw" x1="720" y1="0" x2="720" y2="900" stroke="#990000" strokeWidth="0.8" />
         <line className="wire-draw" x1="0" y1="450" x2="1440" y2="450" stroke="#990000" strokeWidth="0.8" />
-        <circle className="wire-draw" cx="720" cy="450" r="260" stroke="#d60407" strokeWidth="0.9" />
+        <circle className="wire-draw" cx="720" cy="450" r="270" stroke="#d60407" strokeWidth="0.9" />
       </svg>
 
-      {/* Top crest emblem */}
-      <div className="capabilities__crest-fixed">
-        <CircuitSigil className="capabilities__crest-sigil" />
-        <span>Core Capabilities · Scroll to Transform</span>
+      {/* Large glowing crimson winged sigil behind LEGACY (rec_143029 3.4s -> 5.1s) */}
+      <div className="cap-crest-hero" aria-hidden="true">
+        <CircuitSigil className="cap-crest-hero__svg" />
       </div>
 
-      {/* Center Giant Masked Ruthie Words (ROBOTICS -> 3D WEB -> LEGACY) */}
+      {/* Floating mouse-driven 3D red-tinted preview card sitting right over/inside script */}
+      <div className="capabilities__float-wrap" aria-hidden="true">
+        <div ref={floatCardRef} className="capabilities__tilt-card capabilities__tilt-card--crimson">
+          <img key={active.id} src={active.image} alt={active.label} />
+        </div>
+      </div>
+
+      {/* Center Giant Ornate Ruthie Script Words: LEGACY -> 3D WEB */}
       <div className="capabilities__word-stage" aria-hidden="true">
         {CAPABILITIES.map((cap, idx) => (
           <div key={cap.id} className={`cap-word-slide cap-word-${idx}`}>
@@ -165,20 +179,10 @@ export function CapabilitiesSection() {
         ))}
       </div>
 
-      {/* Floating mouse-driven 3D tilted hardware preview card peeking inside the script */}
-      <div className="capabilities__float-wrap" aria-hidden="true">
-        <div ref={floatCardRef} className="capabilities__tilt-card">
-          <img key={active.id} src={active.image} alt={active.label} />
-        </div>
-      </div>
-
-      {/* Right-side vertical masked capability list */}
+      {/* Right-side exact capability points */}
       <div className="capabilities__points-stage">
         {CAPABILITIES.map((cap, idx) => (
           <div key={cap.id} className={`cap-pts cap-pts-${idx}`}>
-            <div className="cap-pt-mask">
-              <div className="cap-pt cap-pt--heading">{cap.label}</div>
-            </div>
             {cap.skills.map((s) => (
               <div key={s} className="cap-pt-mask">
                 <div className="cap-pt">{s}</div>
@@ -188,12 +192,11 @@ export function CapabilitiesSection() {
         ))}
       </div>
 
-      {/* Mobile fallback simple selector */}
+      {/* Mobile fallback */}
       <div className="capabilities__mobile-only">
         {CAPABILITIES.map((cap) => (
           <div key={cap.id} className="capabilities__mobile-card">
             <div className="capabilities__script">{cap.scriptTitle}</div>
-            <h3>{cap.label}</h3>
             <p>{cap.tagline}</p>
             <div className="capabilities__skills">
               {cap.skills.map((s) => (
@@ -204,24 +207,24 @@ export function CapabilitiesSection() {
         ))}
       </div>
 
-      {/* Fullscreen rising jagged white-rimmed Torn-Paper Crimson Banner (seq_services.jpg 46.0s!) */}
+      {/* Fullscreen Crimson Fall Block -> Jagged White-Rimmed Torn-Paper Banner (exact rec_143029 18.7s–28.9s!) */}
       <div className="torn-overlay" data-red-band="true">
-        <svg className="torn-banner__edge torn-banner__edge--top" viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <svg className="torn-banner__edge torn-banner__edge--top" viewBox="0 0 1440 120" preserveAspectRatio="none">
           <polygon
             fill="#000000"
-            points="0,0 1440,0 1440,28 1390,34 1340,18 1280,40 1220,24 1165,44 1105,22 1045,38 985,16 925,42 865,24 805,36 740,14 680,40 620,20 560,46 500,26 440,42 380,18 320,38 260,20 200,44 140,26 80,40 30,22 0,32"
+            points="0,0 1440,0 1440,78 1390,94 1330,68 1270,96 1210,72 1150,102 1090,68 1030,90 970,62 910,98 850,74 790,92 730,60 670,96 610,66 550,102 490,72 430,96 370,64 310,92 250,68 190,100 130,72 70,94 20,76 0,88"
           />
           <polyline
             fill="none"
-            stroke="#f5f5f5"
-            strokeWidth="5"
-            points="0,32 30,22 80,40 140,26 200,44 260,20 320,38 380,18 440,42 500,26 560,46 620,20 680,40 740,14 805,36 865,24 925,42 985,16 1045,38 1105,22 1165,44 1220,24 1280,40 1340,18 1390,34 1440,28"
+            stroke="#f8f8f8"
+            strokeWidth="8"
+            points="0,88 20,76 70,94 130,72 190,100 250,68 310,92 370,64 430,96 490,72 550,102 610,66 670,96 730,60 790,92 850,74 910,98 970,62 1030,90 1090,68 1150,102 1210,72 1270,96 1330,68 1390,94 1440,78"
           />
         </svg>
 
         <div className="torn-banner__inner">
           <div className="torn-banner__left">
-            <span className="torn-line-mask"><span className="torn-line-inner">The build was</span></span>
+            <span className="torn-line-mask"><span className="torn-line-inner">The fall was</span></span>
             <span className="torn-line-mask"><span className="torn-line-inner">always</span></span>
             <span className="torn-line-mask">
               <span className="torn-line-inner">
@@ -230,28 +233,28 @@ export function CapabilitiesSection() {
             </span>
           </div>
 
-          <svg className="torn-banner__silhouette" viewBox="0 0 180 340" fill="#090000">
-            <circle cx="90" cy="48" r="22" />
-            <path d="M58 84C68 74 112 74 122 84L148 164L130 172L112 122L118 228L124 316L98 318L90 226L80 318L54 314L62 228L68 122L50 172L32 164Z" />
+          <svg className="torn-banner__silhouette" viewBox="0 0 180 340" fill="#0c0000">
+            <circle cx="90" cy="48" r="21" />
+            <path d="M58 84C68 74 112 74 122 84L154 166L134 176L112 126L116 226L128 318L102 320L90 226L74 304L50 296L64 224L68 126L46 174L28 164Z" />
           </svg>
 
           <div className="torn-banner__right">
             <span className="torn-line-mask"><span className="torn-line-inner">And from that point,</span></span>
-            <span className="torn-line-mask"><span className="torn-line-inner">every system began to</span></span>
+            <span className="torn-line-mask"><span className="torn-line-inner">everything began to</span></span>
             <span className="torn-line-mask"><span className="torn-line-inner">rebuild with intention.</span></span>
           </div>
         </div>
 
-        <svg className="torn-banner__edge torn-banner__edge--bottom" viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <svg className="torn-banner__edge torn-banner__edge--bottom" viewBox="0 0 1440 120" preserveAspectRatio="none">
           <polygon
             fill="#000000"
-            points="0,70 1440,70 1440,36 1385,22 1320,44 1255,20 1190,42 1125,24 1060,46 995,22 930,40 865,18 800,44 735,24 670,42 605,16 540,40 475,26 410,48 345,22 280,44 215,20 150,42 85,24 25,38 0,30"
+            points="0,120 1440,120 1440,42 1380,26 1320,54 1260,24 1200,50 1140,22 1080,52 1020,26 960,48 900,18 840,52 780,24 720,48 660,20 600,54 540,26 480,52 420,22 360,50 300,20 240,48 180,24 120,52 60,28 0,42"
           />
           <polyline
             fill="none"
-            stroke="#f5f5f5"
-            strokeWidth="5"
-            points="0,30 25,38 85,24 150,42 215,20 280,44 345,22 410,48 475,26 540,40 605,16 670,42 735,24 800,44 865,18 930,40 995,22 1060,46 1125,24 1190,42 1255,20 1320,44 1385,22 1440,36"
+            stroke="#f8f8f8"
+            strokeWidth="8"
+            points="0,42 60,28 120,52 180,24 240,48 300,20 360,50 420,22 480,52 540,26 600,54 660,20 720,48 780,24 840,52 900,18 960,48 1020,26 1080,52 1140,22 1200,50 1260,24 1320,54 1380,26 1440,42"
           />
         </svg>
       </div>

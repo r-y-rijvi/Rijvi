@@ -1,148 +1,308 @@
 import { useEffect, useRef } from 'react';
-import { COMMUNITIES, RECOGNITIONS } from '../data/portfolio';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import * as THREE from 'three';
+import { COMPETITION_CARDS, type CompetitionCardData } from '../data/portfolio';
+
+gsap.registerPlugin(ScrollTrigger);
+
+function makeMonolithTexture(card: CompetitionCardData): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 768;
+  c.height = 960;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = card.bg;
+  ctx.fillRect(0, 0, 768, 960);
+
+  // Subtle architectural sheen gradient
+  const grad = ctx.createLinearGradient(0, 0, 768, 960);
+  grad.addColorStop(0, 'rgba(255,255,255,0.12)');
+  grad.addColorStop(0.5, 'rgba(255,255,255,0)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.28)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 768, 960);
+
+  // Top mark emblem
+  ctx.fillStyle = card.accent;
+  ctx.font = 'bold 34px "Outfit", sans-serif';
+  ctx.fillText(card.id === 'codechef' ? 'CC★' : 'R.', 62, 100);
+
+  ctx.fillStyle = card.subText;
+  ctx.font = '600 22px "Outfit", sans-serif';
+  ctx.fillText(card.eyebrow, 62, 195);
+
+  // Main title
+  ctx.fillStyle = card.text;
+  ctx.font = 'bold 70px "Outfit", sans-serif';
+  ctx.fillText(card.title, 62, 310);
+
+  ctx.fillStyle = card.accent;
+  ctx.font = 'bold 78px "Outfit", sans-serif';
+  ctx.fillText(card.headline, 62, 398);
+
+  // Divider
+  ctx.fillStyle = card.subText;
+  ctx.fillRect(62, 444, 160, 4);
+
+  // Subline
+  ctx.fillStyle = card.text;
+  ctx.font = '500 38px "Outfit", sans-serif';
+  ctx.fillText(card.subline, 62, 514);
+
+  // Wrapped metadata description
+  ctx.fillStyle = card.subText;
+  ctx.font = '400 28px "Plus Jakarta Sans", sans-serif';
+  const words = card.meta.split(' ');
+  let line = '';
+  let y = 602;
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > 640) {
+      ctx.fillText(line, 62, y);
+      line = w;
+      y += 40;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, 62, y);
+
+  // Footer
+  ctx.fillStyle = card.subText;
+  ctx.fillRect(62, 822, 644, 2);
+
+  ctx.fillStyle = card.text;
+  ctx.font = '600 24px "Outfit", sans-serif';
+  ctx.fillText(card.footerLeft, 62, 882);
+
+  ctx.fillStyle = card.accent;
+  ctx.font = 'bold 34px "Outfit", sans-serif';
+  const rw = ctx.measureText(card.footerRight).width;
+  ctx.fillText(card.footerRight, 706 - rw, 884);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
 
 /**
- * Interactive low-poly black & crimson perspective wireframe terrain
- * matching meermohsin.me's 3D red terrain under Awards & Recognitions.
+ * Exact replica of meermohsin.me's rec_140944 (0.0s–13.7s):
+ * - Massive dual-layer lockup: "COMPETITIONS &" (Ruthie) over "RECOGNITIONS" (bold red)
+ * - Vertical slit opens down the middle like two heavy theater curtains!
+ * - Reveals an interactive Three.js 3D jagged crimson-lit obsidian terrain
+ *   with 5 standing monolith cards showcasing CodeChef 2★ (Peak 1513),
+ *   6th Intl. Robo Tech Olympiad, Take-Off 12th Place, EcoSentinel, and AI Hackathons!
+ * - Camera sweeps left -> right -> center -> pull back -> curtains close smoothly!
  */
-function CrimsonTerrainCanvas() {
-  const ref = useRef<HTMLCanvasElement | null>(null);
+export function RecognitionsSection() {
+  const secRef = useRef<HTMLElement | null>(null);
+  const canvasHostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const sec = secRef.current;
+    const host = canvasHostRef.current;
+    if (!sec || !host) return;
 
-    let raf = 0;
-    let pointerX = 0;
-    let time = 0;
+    const w = host.clientWidth || window.innerWidth;
+    const h = host.clientHeight || window.innerHeight;
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#040000');
+    scene.fog = new THREE.Fog('#040000', 3.4, 9.2);
 
-    resize();
-    window.addEventListener('resize', resize);
+    const camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 40);
+    camera.position.set(0, 0.42, 3.15);
 
-    const onMove = (e: PointerEvent) => {
-      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    host.appendChild(renderer.domElement);
 
-    const cols = 30;
-    const rows = 14;
+    // Dramatic crimson lighting rig matching ref_bundle.js awards scene
+    scene.add(new THREE.AmbientLight('#2e0002', 1.4));
+    const topRed = new THREE.PointLight('#ff1e24', 28, 12, 1.4);
+    topRed.position.set(0, 2.5, 0.5);
+    scene.add(topRed);
+    const backRed = new THREE.PointLight('#d60407', 22, 14, 1.5);
+    backRed.position.set(-2.2, 1.4, -2.5);
+    scene.add(backRed);
+    const rightCool = new THREE.PointLight('#f8fafc', 6, 10, 1.6);
+    rightCool.position.set(2.4, 1.8, 2.2);
+    scene.add(rightCool);
 
-    const draw = () => {
-      const w = canvas.getBoundingClientRect().width;
-      const h = canvas.getBoundingClientRect().height;
-      ctx.clearRect(0, 0, w, h);
-
-      const points: { x: number; y: number }[][] = [];
-      for (let r = 0; r < rows; r++) {
-        const rowPts: { x: number; y: number }[] = [];
-        const depth = r / (rows - 1);
-        const perspective = 0.25 + depth * 0.95;
-        const baseY = h * 0.16 + Math.pow(depth, 1.38) * h * 0.92;
-
-        for (let c = 0; c < cols; c++) {
-          const u = c / (cols - 1) - 0.5;
-          const x = w * 0.5 + (u * w * 1.45 + pointerX * 36 * depth) * perspective;
-          const wave =
-            Math.sin(c * 0.48 + time * 0.9) * Math.cos(r * 0.65 - time * 0.45) * 28 * depth +
-            Math.sin((c - r) * 0.35 + time * 0.5) * 14 * depth;
-          rowPts.push({ x, y: baseY - wave });
-        }
-        points.push(rowPts);
-      }
-
-      ctx.lineWidth = 1;
-      for (let r = 0; r < rows; r++) {
-        const alpha = 0.14 + (r / rows) * 0.48;
-        ctx.strokeStyle = `rgba(214, 4, 7, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        for (let c = 0; c < cols; c++) {
-          const p = points[r][c];
-          if (c === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
-        ctx.stroke();
-      }
-
-      for (let c = 0; c < cols; c++) {
-        ctx.strokeStyle = 'rgba(153, 0, 0, 0.28)';
-        ctx.beginPath();
-        for (let r = 0; r < rows; r++) {
-          const p = points[r][c];
-          if (r === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
-        ctx.stroke();
-      }
-
-      time += 0.014;
-      raf = requestAnimationFrame(draw);
-    };
-
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      draw();
-      cancelAnimationFrame(raf);
-    } else {
-      draw();
+    // Jagged faceted dark crystalline floor terrain (matches floor-Bfx8nsPH.glb!)
+    const floorGeo = new THREE.PlaneGeometry(16, 10, 44, 28);
+    const posAttr = floorGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const y = posAttr.getY(i);
+      const ridge =
+        Math.sin(x * 2.1 + y * 1.4) * 0.12 +
+        Math.cos(x * 3.8 - y * 2.7) * 0.08 +
+        ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.07;
+      posAttr.setZ(i, ridge);
     }
+    floorGeo.computeVertexNormals();
+    const nonIndexed = floorGeo.toNonIndexed();
+    nonIndexed.computeVertexNormals();
+
+    const terrainMat = new THREE.MeshStandardMaterial({
+      color: '#110405',
+      roughness: 0.42,
+      metalness: 0.65,
+      flatShading: true,
+    });
+    const terrain = new THREE.Mesh(nonIndexed, terrainMat);
+    terrain.rotation.x = -Math.PI / 2;
+    terrain.position.y = -0.58;
+    scene.add(terrain);
+
+    // Thin crimson wireframe overlay accentuating the jagged facets
+    const wire = new THREE.Mesh(
+      nonIndexed,
+      new THREE.MeshBasicMaterial({ color: '#8a0004', wireframe: true, transparent: true, opacity: 0.36 })
+    );
+    wire.rotation.x = -Math.PI / 2;
+    wire.position.y = -0.575;
+    scene.add(wire);
+
+    // 5 Standing 3D Competition & CodeChef 2★ Monolith Cards arranged in a grand arc
+    const cardPlacements: [number, number, number, number][] = [
+      [0, 0.25, -0.35, 0], // Center Hero: CodeChef 2★ Peak 1513
+      [-1.32, 0.2, 0.18, 0.56], // Left: 6th Intl. Robo Tech Olympiad (circuitসৈনিক)
+      [1.32, 0.2, 0.18, -0.56], // Right: Take-Off Preliminary 12th Place
+      [-2.42, 0.18, 1.02, 0.88], // Outer Left: EcoSentinel DIU Sustainable
+      [2.42, 0.18, 1.02, -0.88], // Outer Right: AI Builder Congress & AI Dev Fest
+    ];
+
+    const cardGeo = new THREE.PlaneGeometry(0.92, 1.15);
+    const meshes: THREE.Mesh[] = [];
+    const textures: THREE.CanvasTexture[] = [];
+
+    COMPETITION_CARDS.forEach((data, idx) => {
+      const tex = makeMonolithTexture(data);
+      textures.push(tex);
+      const mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: new THREE.Color('#ffffff'),
+        emissiveIntensity: 0.32,
+        roughness: 0.35,
+        metalness: 0.15,
+        side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(cardGeo, mat);
+      const [x, y, z, ry] = cardPlacements[idx];
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = ry;
+      scene.add(mesh);
+      meshes.push(mesh);
+    });
+
+    let rafId = 0;
+    const render = () => {
+      renderer.render(scene, camera);
+      rafId = requestAnimationFrame(render);
+    };
+    render();
+
+    // Pinned Split-Curtain Portal + Camera Sweep matching rec_140944 frame-by-frame!
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 861px)', () => {
+      gsap.set('.split-left', { xPercent: 0 });
+      gsap.set('.split-right', { xPercent: 0 });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sec,
+          start: 'top top',
+          end: '+=420%',
+          pin: true,
+          scrub: 0.5,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      // 1) Open vertical slit down the middle (rec_140944 6.4s!)
+      tl.to('.split-left', { xPercent: -102, duration: 1.2, ease: 'power3.inOut' }, 0.25)
+        .to('.split-right', { xPercent: 102, duration: 1.2, ease: 'power3.inOut' }, 0.25)
+        // 2) Sweep camera right -> left across all 5 cards (rec_140944 7.2s -> 10.4s)
+        .to(camera.position, { x: -0.95, y: 0.34, z: 2.35, duration: 1.3, ease: 'power1.inOut' }, 1.2)
+        .to(camera.rotation, { y: 0.42, duration: 1.3, ease: 'power1.inOut' }, 1.2)
+        .to(camera.position, { x: 0.95, y: 0.34, z: 2.35, duration: 1.5, ease: 'power1.inOut' }, 2.6)
+        .to(camera.rotation, { y: -0.42, duration: 1.5, ease: 'power1.inOut' }, 2.6)
+        .to(camera.position, { x: 0, y: 0.38, z: 2.75, duration: 1.0, ease: 'power1.inOut' }, 4.2)
+        .to(camera.rotation, { y: 0, duration: 1.0, ease: 'power1.inOut' }, 4.2)
+        // 3) Curtains close dramatically back around center card (rec_140944 12.0s!)
+        .to('.split-left', { xPercent: 0, duration: 1.0, ease: 'power3.inOut' }, 5.3)
+        .to('.split-right', { xPercent: 0, duration: 1.0, ease: 'power3.inOut' }, 5.3);
+
+      return () => tl.kill();
+    });
+
+    const onResize = () => {
+      const rw = host.clientWidth || window.innerWidth;
+      const rh = host.clientHeight || window.innerHeight;
+      camera.aspect = rw / rh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(rw, rh);
+    };
+    window.addEventListener('resize', onResize);
 
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', onResize);
+      mm.revert();
+      textures.forEach((t) => t.dispose());
+      cardGeo.dispose();
+      floorGeo.dispose();
+      nonIndexed.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === host) {
+        host.removeChild(renderer.domElement);
+      }
     };
   }, []);
 
-  return <canvas ref={ref} className="recognitions__terrain" aria-hidden="true" />;
-}
+  const Lockup = () => (
+    <div className="rec-lockup-content">
+      <span className="recognitions__script">COMPETITIONS &amp;</span>
+      <h2 className="recognitions__heading">RECOGNITIONS</h2>
+      <p className="recognitions__sub">
+        Forged in obsession, tested on robotics arenas, AI showcases, and competitive programming
+        floors—led by CodeChef 2★ (Peak 1513).
+      </p>
+    </div>
+  );
 
-export function RecognitionsSection() {
   return (
-    <section className="recognitions" aria-label="Competitions and Recognitions">
-      <CrimsonTerrainCanvas />
+    <section ref={secRef} className="recognitions-portal" aria-label="Competitions and CodeChef Star">
+      {/* Underlying Fullscreen 3D Low-Poly Jagged Terrain + 5 Competition & CodeChef Cards */}
+      <div ref={canvasHostRef} className="rec-portal-canvas" aria-hidden="true" />
 
-      <div className="recognitions__inner">
-        <div className="recognitions__lockup reveal-up">
-          <span className="recognitions__script">Competitions &amp;</span>
-          <h2 className="recognitions__heading">Recognitions</h2>
-          <p className="recognitions__sub">
-            Forged in obsession, tested on robotics arenas, AI stages, and timed algorithmic
-            contests.
-          </p>
-        </div>
+      {/* Left & Right Splitting Theater Doors displaying the Dual-Layer Typographic Lockup */}
+      <div className="split-door split-left" aria-hidden="true">
+        <Lockup />
+      </div>
+      <div className="split-door split-right" aria-hidden="true">
+        <Lockup />
+      </div>
 
-        <div className="recognitions__cards">
-          {RECOGNITIONS.map((item) => (
-            <article key={item.id} className="rec-card reveal-up">
-              <div>
-                <div className="rec-card__badge">{item.badge}</div>
-                <h3 className="rec-card__title">{item.title}</h3>
-                <p className="rec-card__project">{item.project}</p>
-              </div>
-              <div className="rec-card__footer">
-                <span>{item.type}</span>
-                <span>{item.year}</span>
-              </div>
+      {/* Mobile clean scrollable cards */}
+      <div className="rec-mobile-cards">
+        <Lockup />
+        <div className="rec-mobile-grid">
+          {COMPETITION_CARDS.map((card) => (
+            <article key={card.id} className="rec-mobile-card" style={{ background: card.bg, color: card.text }}>
+              <div className="rec-mobile-eyebrow" style={{ color: card.subText }}>{card.eyebrow}</div>
+              <h3>{card.title} — {card.headline}</h3>
+              <p style={{ color: card.subText }}>{card.subline} · {card.meta}</p>
             </article>
-          ))}
-        </div>
-
-        <div className="communities-strip reveal-up">
-          <span className="communities-strip__label">Active Communities</span>
-          {COMMUNITIES.map((club) => (
-            <span key={club} className="communities-strip__item">
-              {club}
-            </span>
           ))}
         </div>
       </div>

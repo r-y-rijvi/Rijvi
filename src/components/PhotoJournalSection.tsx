@@ -6,17 +6,23 @@ import { PHOTO_JOURNAL, PROFILE } from '../data/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Displays the user's 6 strongest REAL photographs in the exact staggered
+ * 3-column layout of meermohsin.me (rec_140838 17.3s–21.9s), while allowing
+ * browsing all 9 real photos inside the rotating frosted crimson modal reader.
+ */
 export function PhotoJournalSection() {
   const secRef = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const modalImgRef = useRef<HTMLImageElement | null>(null);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+
+  const featuredPhotos = PHOTO_JOURNAL.slice(0, 6);
   const active = selectedIdx !== null ? PHOTO_JOURNAL[selectedIdx] : null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Exact blurred upward word reveal on VISUAL JOURNAL heading (ref_anim_1.txt!)
       const hw = secRef.current?.querySelectorAll('.jh-word');
       if (hw?.length) {
         gsap.fromTo(
@@ -29,16 +35,16 @@ export function PhotoJournalSection() {
             duration: 1.1,
             stagger: 0.05,
             ease: 'expo.out',
-            scrollTrigger: { trigger: secRef.current, start: 'top 62%', once: true },
+            scrollTrigger: { trigger: secRef.current, start: 'top 64%', once: true },
           }
         );
       }
 
-      // Exact middle-column scrubbed vertical parallax lift (frames 29–30!)
+      // Signature middle-column vertical parallax lift (frames 18.4s–20.7s)
       gridRef.current?.querySelectorAll('.journal__card:nth-child(3n + 2)').forEach((card) => {
         gsap.fromTo(
           card,
-          { y: -90 },
+          { y: -110 },
           {
             y: 0,
             ease: 'none',
@@ -56,7 +62,6 @@ export function PhotoJournalSection() {
     return () => ctx.revert();
   }, []);
 
-  // Cinematic inset(50%) rotate(-10deg) scale(0.7) modal entrance (exact aM() in ref_anim_1.txt!)
   useEffect(() => {
     if (selectedIdx === null) return;
     document.body.style.overflow = 'hidden';
@@ -66,23 +71,16 @@ export function PhotoJournalSection() {
       gsap.fromTo(
         m,
         { clipPath: 'inset(50% 50% 50% 50%)', rotate: -10, scale: 0.72, opacity: 0 },
-        { clipPath: 'inset(0% 0% 0% 0%)', rotate: 0, scale: 1, opacity: 1, duration: 1.05, ease: 'power4.inOut' }
+        { clipPath: 'inset(0% 0% 0% 0%)', rotate: 0, scale: 1, opacity: 1, duration: 1.0, ease: 'power4.inOut' }
       );
     }
     if (im) {
-      gsap.fromTo(
-        im,
-        { clipPath: 'inset(100% 0 0 0)' },
-        { clipPath: 'inset(0% 0 0 0)', duration: 0.9, delay: 0.35, ease: 'power4.out' }
-      );
+      gsap.fromTo(im, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.85, delay: 0.3, ease: 'power4.out' });
     }
-
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeModal();
-      if (e.key === 'ArrowRight')
-        setSelectedIdx((i) => (i === null ? 0 : (i + 1) % PHOTO_JOURNAL.length));
-      if (e.key === 'ArrowLeft')
-        setSelectedIdx((i) => (i === null ? 0 : (i - 1 + PHOTO_JOURNAL.length) % PHOTO_JOURNAL.length));
+      if (e.key === 'ArrowRight') setSelectedIdx((i) => (i === null ? 0 : (i + 1) % PHOTO_JOURNAL.length));
+      if (e.key === 'ArrowLeft') setSelectedIdx((i) => (i === null ? 0 : (i - 1 + PHOTO_JOURNAL.length) % PHOTO_JOURNAL.length));
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -93,10 +91,7 @@ export function PhotoJournalSection() {
 
   const closeModal = () => {
     const m = modalRef.current;
-    if (!m) {
-      setSelectedIdx(null);
-      return;
-    }
+    if (!m) return setSelectedIdx(null);
     gsap.to(m, {
       clipPath: 'inset(50% 50% 50% 50%)',
       rotate: -10,
@@ -110,7 +105,7 @@ export function PhotoJournalSection() {
 
   return (
     <>
-      <section id="journal" ref={secRef} className="journal" aria-label="Visual Journal">
+      <section id="journal" ref={secRef} className="journal" aria-label="Visual Gallery">
         <div className="journal__header">
           <h2 className="journal__title">
             <span className="jh-mask"><span className="jh-word">VISUAL</span></span>
@@ -118,13 +113,13 @@ export function PhotoJournalSection() {
             <span className="jh-mask"><span className="jh-word journal__title-script">Journal</span></span>
           </h2>
           <p className="journal__intro">
-            High-contrast sky studies, lunar phases, and night light captured between builds and
-            contests around Dhaka.
+            My best real photographs—sky studies, lunar relief, and evening light captured across
+            Dhaka. Click any frame to explore all {PHOTO_JOURNAL.length} shots.
           </p>
         </div>
 
         <div ref={gridRef} className="journal__grid">
-          {PHOTO_JOURNAL.map((photo, idx) => (
+          {featuredPhotos.map((photo, idx) => (
             <button
               key={photo.id}
               type="button"
@@ -146,7 +141,7 @@ export function PhotoJournalSection() {
         <div ref={modalRef} className="photo-modal" role="dialog" aria-modal="true" aria-label={active.title}>
           <div className="photo-modal__left">
             <div className="photo-modal__meta">
-              {active.category} · {active.date}
+              {selectedIdx + 1} / {PHOTO_JOURNAL.length} · {active.category} · {active.date}
             </div>
             <div className="photo-modal__head">
               <h3 className="photo-modal__title">{active.title}</h3>

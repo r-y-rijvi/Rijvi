@@ -35,13 +35,19 @@ export interface MilestoneItem {
   align: 'left' | 'right';
 }
 
-export interface RecognitionItem {
+export interface CompetitionCardData {
   id: string;
+  eyebrow: string;
   title: string;
-  badge: string;
-  project: string;
-  year: string;
-  type: 'Hardware' | 'AI & Web' | 'Algorithms';
+  headline: string;
+  subline: string;
+  meta: string;
+  footerLeft: string;
+  footerRight: string;
+  bg: string;
+  accent: string;
+  text: string;
+  subText: string;
 }
 
 export const PROFILE = {
@@ -57,165 +63,197 @@ export const PROFILE = {
   codechefUrl: 'https://www.codechef.com/users/rijvi5060',
   githubUrl: 'https://github.com/r-y-rijvi',
   instagramUrl: 'https://www.instagram.com/tyrannosaurus_____rex/?__pwa=1',
-  roles: ['CSE UNDERGRADUATE', 'WEB & IOT DEVELOPER', 'ROBOTICS BUILDER'],
+  roles: ['3D WEB DEVELOPER', 'PROBLEM SOLVER', 'ROBOTICS & IOT BUILDER'],
   university: 'Daffodil International University',
   degree: 'BSc in Computer Science & Engineering (Ongoing)',
   heroBio:
-    'I build systems that aren’t just functional—they’re engineered to be felt. Autonomous robotics, AIoT prototypes, and interactive web worlds forged in logic.',
+    'I create digital experiences and hardware systems that aren’t just seen—they’re felt. Robotics, AIoT, and interactive 3D web built with intention.',
   codechefHandle: 'rijvi5060',
   codechefTier: '2★ Coder',
   codechefPeak: 1513,
+  codechefCurrent: 1470,
+  codechefSolved: 35,
+  codechefContests: 6,
 };
 
 export const STATS = [
   {
     value: '1513',
     label: 'Peak CodeChef Rating',
-    detail: 'Each contest sharper. Each problem pushed beyond the obvious.',
+    detail: '2★ Coder sharpening algorithmic clarity under pressure.',
   },
   {
     value: '12th',
     label: 'Take-Off Preliminary',
-    detail: 'Algorithmic precision under timed pressure among emerging CSE builders.',
+    detail: 'Each problem pushed beyond the obvious.',
   },
   {
     value: '05',
     label: 'Signature Builds',
-    detail: 'Learning fast. Shipping faster across robotics, AIoT, and interactive 3D web.',
+    detail: 'Learning fast. Moving faster across robotics, AIoT, and 3D web.',
   },
 ];
 
+/**
+ * Exact two-stage Capabilities sequence requested by user from rec_143029:
+ * 1) LEGACY -> 3D Web Developer, Problem Solver, Robotics & IoT Builder
+ * 2) 3D WEB -> Frontend Engineering, Three.js / WebGL, GSAP Animation, Performance Optimization
+ */
 export const CAPABILITIES = [
   {
-    id: 'robotics',
-    scriptTitle: 'ROBOTICS',
-    label: 'Autonomous Hardware & IoT',
-    tagline: 'From solder joints and 16-channel sensor arrays to real-time closed-loop control.',
+    id: 'legacy',
+    scriptTitle: 'LEGACY',
+    label: 'Core Identity',
+    tagline:
+      'Design attracts attention. Engineering brings it to life. I combine robotics, algorithms, and 3D web craft into systems built to endure.',
     skills: [
-      'Line-Following Robotics',
-      '16-Ch IR MUX Arrays',
-      'Ultrasonic Sensing',
-      'Electric Circuits & LiPo',
+      '3D Web Developer',
+      'Problem Solver',
+      'Robotics & IoT Builder',
     ],
     image: '/assets/lfr-studio.webp',
   },
   {
-    id: 'web-ai',
+    id: 'web-3d',
     scriptTitle: '3D WEB',
-    label: 'Interactive Software & AI',
-    tagline: 'Shipping responsive, data-backed web tools with AI copilots and live WebGL rigs.',
+    label: 'Interactive Engineering',
+    tagline: 'High-frame-rate WebGL rigs, scroll choreography, and responsive web architecture.',
     skills: [
-      'Python & HTML',
-      'Three.js / WebGL Scenes',
-      'AI Copilot Workflows',
-      'Applied Machine Learning',
-    ],
-    image: '/assets/ecosentinel-studio.webp',
-  },
-  {
-    id: 'logic',
-    scriptTitle: 'LEGACY',
-    label: 'Algorithms & Future Craft',
-    tagline: 'Structured problem solving driving long-term focus in game development and AI.',
-    skills: [
-      'C & C++ Foundations',
-      'Data Structures & Algorithms',
-      'Competitive Programming',
-      'Game Dev & Data Science Track',
+      'Frontend Engineering',
+      'Three.js / WebGL',
+      'GSAP Animation',
+      'Performance Optimization',
     ],
     image: '/assets/solar-smart-city-dark.webp',
   },
 ];
 
+/**
+ * Exact album-flip showcase order requested from rec_140838:
+ * 01: LFR (circuitসৈনিক)
+ * 02: Automated Solar Smart City
+ * 03: Plastic Detection Smart Water City (EcoSentinel)
+ * 04: FruitAnatomy 3D Website (Hyperion)
+ * 05: Tender Package Builder
+ */
 export const PROJECTS: ProjectItem[] = [
   {
     id: 'circuit-sainik',
     index: '01',
     title: 'CIRCUITসৈনিক',
-    subtitle: 'Autonomous Line-Following Robot',
+    subtitle: 'Line-Following Robot (LFR)',
     event: '6th International Robo Tech Olympiad 2026',
     year: '2026',
     category: 'Robotics',
     summary:
-      'Engineered with a curved 16-channel multiplexed IR sensor array, three HC-SR04 ultrasonic sensors, dual motor drivers, buck regulation, and LiPo power.',
+      'Custom autonomous line-following robot with a curved 16-channel multiplexed IR array, triple HC-SR04 ultrasonics, motor drivers, and LiPo power.',
     overview:
-      'Built for the 6th International Robo Tech Olympiad 2026, circuitসৈনিক pairs a wide curved dark-blue IR sensor PCB routed through a 16-channel multiplexer with triple HC-SR04 ultrasonic modules for spatial obstacle detection and agile track recovery.',
+      'Shown at the 6th International Robo Tech Olympiad 2026, circuitসৈনিক pairs a wide curved dark-blue IR sensor PCB routed through a 16-channel multiplexer with three directional HC-SR04 ultrasonic sensors for obstacle sensing and agile high-speed track recovery.',
     highlights: [
       'Curved front IR sensor array integrated with a 16-channel multiplexer chip',
-      'Three directional HC-SR04 ultrasonic modules delivering front and side sensing',
-      'Layered copper & grey-green protoboards with L298N heatsinks and copper-coil buck converter',
-      'Full live animated 3D WebGL rig modeled directly from the physical hardware',
+      'Three HC-SR04 ultrasonic modules delivering front and side spatial detection',
+      'Dual-deck perfboard chassis with L298N heatsinks, copper-coil buck converter & LiPo 3S pack',
+      'Interactive live animated 3D WebGL rig modeled directly from your real robot photos',
     ],
-    stack: ['Robotics', '16-Ch IR MUX', 'HC-SR04 ×3', 'L298N Drivers', 'LiPo 3S'],
+    stack: ['Robotics', '16-Ch IR MUX', 'HC-SR04 ×3', 'L298N Drivers', 'LiPo Power'],
     modelTab: 'lfr',
     coverImage: '/assets/lfr-studio.webp',
     coverPosition: 'center center',
     gallery: [
       {
         src: '/assets/lfr-studio.webp',
-        caption: 'Editorial studio render of circuitসৈনিক hardware architecture',
+        caption: 'Editorial studio visualization of circuitসৈনিক hardware rig',
         position: 'center center',
       },
       {
         src: '/assets/robot-front.webp',
-        caption: 'Original build photo — active front IR sensor bar & triple ultrasonic array',
+        caption: 'Front build view with active curved IR sensor array and ultrasonics',
         position: 'center 55%',
       },
       {
         src: '/assets/robot-side.webp',
-        caption: 'Original build photo — copper-coil buck converter, motor drivers & LiPo pack',
+        caption: 'Side build view showing buck converter, motor drivers & LiPo battery',
         position: 'center 55%',
       },
     ],
   },
   {
-    id: 'ecosentinel',
+    id: 'solar-smart-city',
     index: '02',
+    title: 'SOLAR SMART CITY',
+    subtitle: 'Automated Renewable Urban Grid',
+    event: 'Automated Smart City Prototype',
+    year: '2026',
+    category: 'Smart Systems',
+    summary:
+      'Solar-powered smart city prototype featuring automated street systems, wind turbines, animated water canal flow, and electric shuttle loops.',
+    overview:
+      'Designed around clean renewable energy capture and circuit automation, Solar Smart City demonstrates how solar roof grids, wind turbines, and automated civic lighting power a resilient connected city.',
+    highlights: [
+      'Full interactive procedural Three.js 3D city model with solar roofs & lit towers',
+      'Rotating 3-blade wind turbines, shimmering canal waves & autonomous shuttle transit',
+      'Toggle real-time lighting between Crimson Night and Steel Dusk architectural modes',
+    ],
+    stack: ['Solar Power', 'Three.js 3D', 'Circuit Automation', 'Smart Infrastructure'],
+    modelTab: 'city',
+    coverImage: '/assets/solar-smart-city-dark.webp',
+    coverPosition: 'center center',
+    gallery: [
+      {
+        src: '/assets/solar-smart-city-dark.webp',
+        caption: 'Dark studio concept of Automated Solar Smart City',
+        position: 'center center',
+      },
+    ],
+  },
+  {
+    id: 'ecosentinel',
+    index: '03',
     title: 'ECOSENTINEL',
-    subtitle: 'AIoT Smart Water & Wetland Guardian',
+    subtitle: 'Plastic Detection Smart Water City',
     event: 'DIU Sustainable Project Competition 2026',
     year: '2026—',
     category: 'AIoT',
     summary:
-      'Team-engineered AIoT prototype built to monitor water turbidity and detect plastic contamination across urban water bodies and wetland ecosystems.',
+      'Team-built AIoT smart water & wetland guardian engineered to monitor water turbidity and detect plastic contamination across urban waterways.',
     overview:
-      'Presented at the DIU Sustainable Project Competition 2026, EcoSentinel unites connected sensing probes with a physical wetland-and-city ecosystem diorama to flag water quality degradation early.',
+      'Presented at the DIU Sustainable Project Competition 2026, EcoSentinel integrates connected sensing probes inside a full smart wetland-to-city diorama to detect turbidity changes and plastic waste pollution early.',
     highlights: [
-      'Collaborative environmental hardware prototype built for the 2026 sustainability track',
-      'Designed around continuous turbidity sensing and plastic pollution detection',
-      'Full tabletop smart wetland diorama linking water basin, turbines, and sensing nodes',
+      'Team sustainability prototype built for real-time water turbidity & plastic detection',
+      'Tabletop urban-wetland model combining water basin, wind turbines & microcontroller node',
+      'Exhibited live at the DIU Sustainable Project Competition 2026',
     ],
-    stack: ['AIoT', 'Water Sensing', 'Turbidity Detection', 'Smart Environment'],
+    stack: ['AIoT', 'Plastic Detection', 'Water Sensing', 'Smart City'],
     coverImage: '/assets/ecosentinel-studio.webp',
     coverPosition: 'center center',
     gallery: [
       {
         src: '/assets/ecosentinel-studio.webp',
-        caption: 'Dark studio diorama visualization of EcoSentinel smart wetland guardian',
+        caption: 'Dark exhibition diorama visualization of EcoSentinel',
         position: 'center center',
       },
       {
         src: '/assets/ecosentinel-model.webp',
-        caption: 'Original physical scale model presented at DIU Sustainable Project Competition',
+        caption: 'Original physical wetland model presented at DIU Sustainable Project Competition',
         position: 'center 50%',
       },
     ],
   },
   {
     id: 'hyperion',
-    index: '03',
-    title: 'HYPERION',
-    subtitle: 'FruitAnatomy 3D & Nutrition Copilot',
+    index: '04',
+    title: 'FRUITANATOMY 3D',
+    subtitle: 'Hyperion · AI Nutrition Explorer',
     event: 'AI Builder Congress',
     year: '2026',
     category: 'Web & AI',
     summary:
-      'Slice open eight fruits layer by layer in 3D, backed by USDA FoodData Central nutrients, evidence-graded food pairings, and an AI copilot.',
+      'Slice open eight fruits layer by layer in interactive 3D, with USDA FoodData Central nutrients, evidence-graded food pairings, and an AI copilot.',
     overview:
-      'Built for the AI Builder Congress, Hyperion turns nutrition science into a tactile 3D web lab—dissecting fruit anatomy layer by layer while exploring grounded nutrient synergy data.',
+      'Built for the AI Builder Congress, Hyperion: FruitAnatomy 3D transforms nutrition science into a tactile interactive web lab—letting users dissect eight fruit specimens layer by layer and explore grounded nutrient profiles.',
     highlights: [
-      'Interactive layer-by-layer 3D slicing across eight distinct fruit specimens',
-      'Structured nutrient profiles backed by USDA FoodData Central',
+      'Layer-by-layer interactive 3D slicing across eight detailed fruit models',
+      'Nutrient metrics powered by USDA FoodData Central with citations',
       'Evidence-graded food pairing engine and conversational AI copilot',
     ],
     stack: ['3D Web', 'AI Copilot', 'USDA FoodData', 'Interactive UI', 'Vercel'],
@@ -232,20 +270,20 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'tender-builder',
-    index: '04',
+    index: '05',
     title: 'TENDER BUILDER',
     subtitle: 'Browser-Native PDF Package Engine',
     event: 'AI Dev Fest · Vibe Coding',
     year: '2026',
     category: 'Web & AI',
     summary:
-      'Turns a scattered set of PDF files into one checked, accurately ordered tender submission package inside the browser—in English and Bangla.',
+      'Turns scattered PDF files into one verified, correctly ordered tender submission package right in the browser—in English and Bangla.',
     overview:
-      'Created for AI Dev Fest (Vibe Coding), Tender Package Builder removes manual document errors with client-side checking, ordering, and bilingual English/Bangla packaging.',
+      'Built for AI Dev Fest (Vibe Coding), Tender Package Builder removes manual submission errors by validating, sequencing, and merging multi-PDF tender packages completely client-side with bilingual English and Bangla workflows.',
     highlights: [
-      'Client-side PDF validation, sequencing, and package assembly workflow',
+      '100% browser-side PDF checking, ordering, and package assembly workflow',
       'Complete bilingual interface supporting English and Bangla',
-      'Zero-install web tool deployed live on Vercel',
+      'Zero-install web utility deployed publicly on Vercel',
     ],
     stack: ['Browser PDF', 'Bilingual EN/BN', 'Workflow UX', 'Vercel'],
     liveUrl: 'https://friendly-web-floater.vercel.app',
@@ -259,175 +297,215 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
   },
-  {
-    id: 'solar-smart-city',
-    index: '05',
-    title: 'SOLAR CITY',
-    subtitle: 'Automated Renewable Smart Grid',
-    event: 'Interactive 3D Systems Prototype',
-    year: '2026',
-    category: 'Smart Systems',
-    summary:
-      'A solar-powered smart city concept featuring automated lighting, wind turbines, shimmering canal flow, and autonomous electric transit loops.',
-    overview:
-      'Reimagined as a high-resolution interactive Three.js 3D showcase, Solar Smart City demonstrates clean-energy power distribution across solar skyscrapers, rotating turbines, and automated street systems.',
-    highlights: [
-      'Full procedural 3D city with angled photovoltaic roofs and illuminated curtain walls',
-      'Animated 3-blade wind turbines, water canal waves, and autonomous shuttle loops',
-      'Real-time toggle between Crimson Night and Steel Dusk architectural lighting',
-    ],
-    stack: ['Solar Power', 'Three.js 3D', 'Circuit Automation', 'Smart Infrastructure'],
-    modelTab: 'city',
-    coverImage: '/assets/solar-smart-city-dark.webp',
-    coverPosition: 'center center',
-    gallery: [
-      {
-        src: '/assets/solar-smart-city-dark.webp',
-        caption: 'Atmospheric architectural concept of Automated Solar Smart City',
-        position: 'center center',
-      },
-    ],
-  },
 ];
 
+/**
+ * Exact 4 alternating steps beside the standing silhouette in the red volumetric spotlight
+ * matching rec_140838 10.4s–16.1s!
+ */
 export const MILESTONES: MilestoneItem[] = [
   {
     step: '01',
-    title: 'Foundations',
-    subtitle: 'Daffodil International University',
+    title: 'Discovery',
+    subtitle: 'C · C++ · DSA · Circuits',
     description:
-      'BSc in Computer Science & Engineering alongside Phitron CSE Fundamentals—grounding software craft in hardware logic and electric circuits.',
+      'Every strong build begins by understanding the problem constraints, hardware limits, and core algorithms to unlock a foundation that is clear and dependable.',
     align: 'left',
   },
   {
     step: '02',
-    title: 'Algorithms',
-    subtitle: 'CPC · XPSC · CodeChef 2★',
+    title: 'Creative Direction',
+    subtitle: 'IoT · Robotics · Architecture',
     description:
-      'Sharpening C++ speed and graph/DP intuition through Competitive Programming XPSC and CPC—reaching a peak rating of 1513 and 12th in Take-Off preliminary.',
+      'Ideas take shape through sensor schematics, 3D spatial layouts, and competitive programming discipline—turning rough concepts into intentional systems.',
     align: 'right',
   },
   {
     step: '03',
-    title: 'Engineering',
-    subtitle: 'Robotics · AIoT · Live Web',
+    title: 'Digital Craftsmanship',
+    subtitle: 'Three.js · GSAP · Python · HTML',
     description:
-      'Shipping real hardware and public tools—from circuitসৈনিক and EcoSentinel on competition floors to Hyperion 3D and Tender Package Builder.',
+      'With strategy and engineering aligned, prototypes become live experiences—from multiplexed IR line-followers to interactive 3D web apps and AI copilots.',
     align: 'left',
   },
   {
     step: '04',
-    title: 'Horizon',
-    subtitle: 'Game Development & AI',
+    title: 'Launch & Evolution',
+    subtitle: 'AI · Machine Learning · Game Dev',
     description:
-      'Completed Applied Data Science: AI & Machine Learning and pushing relentlessly into real-time interactive worlds, intelligent systems, and graphics.',
+      'Shipping is only the beginning—iterating after every Robo Tech Olympiad, CodeChef contest, and AI hackathon toward intelligent real-time worlds.',
     align: 'right',
   },
 ];
 
+/**
+ * The 6 strongest REAL photographs taken by Ragiv Yesar Rijvi (from PDF page 4).
+ * Additional 3 real photos remain browsable inside the fullscreen modal gallery!
+ */
 export const PHOTO_JOURNAL: PhotoItem[] = [
-  {
-    id: 'fullmoon',
-    title: 'Lunar Surface Study',
-    meta: 'Telephoto · High Contrast',
-    category: 'CELESTIAL',
-    date: 'Dhaka, Bangladesh',
-    story:
-      'Clean full-disc exposure isolated against pure obsidian night—balancing deep maria contrast with crisp highland rim detail.',
-    src: '/assets/photo-fullmoon.webp',
-  },
   {
     id: 'sunbeams',
     title: 'Stormlight & Rays',
-    meta: 'Atmosphere · Natural Light',
-    category: 'HORIZON',
+    meta: 'Real Shot · Sky Study',
+    category: 'ATMOSPHERE',
     date: 'Dhaka, Bangladesh',
     story:
-      'Dramatic crepuscular shafts piercing heavy twilight cloud cover right as daylight collapses into night.',
+      'Real crepuscular shafts piercing heavy twilight cloud cover—high natural contrast right as afternoon light turns deep indigo.',
     src: '/assets/photo-sunbeams.webp',
   },
   {
-    id: 'crescent',
-    title: 'Terminator Relief',
-    meta: 'Telephoto · Lunar Phase',
+    id: 'fullmoon',
+    title: 'Full Lunar Surface',
+    meta: 'Real Shot · Telephoto',
     category: 'CELESTIAL',
     date: 'Night Sky',
     story:
-      'Razor-sharp crescent edge carved across pitch black sky, capturing raw shadow depth along the lunar ridge.',
-    src: '/assets/photo-crescent.webp',
+      'Crisp full-disc exposure isolated against pure black night sky, revealing lunar maria texture and bright rim detail.',
+    src: '/assets/photo-fullmoon.webp',
   },
   {
     id: 'lantern',
-    title: 'Lantern & Canopy',
-    meta: 'Low Light · Editorial Night',
+    title: 'Evening Lantern & Canopy',
+    meta: 'Real Shot · Low Light',
     category: 'NIGHTLIGHT',
     date: 'Dhaka, Bangladesh',
     story:
-      'Woven warm amber lantern hovering amidst tangled evening boughs and soft light bokeh.',
+      'Warm woven lantern light contrasting against cool blue-lit branches and fairy-light bokeh after dusk.',
     src: '/assets/photo-lantern.webp',
   },
   {
+    id: 'crescent',
+    title: 'Crescent Relief',
+    meta: 'Real Shot · Lunar Phase',
+    category: 'CELESTIAL',
+    date: 'Night Sky',
+    story:
+      'Razor-sharp terminator shadows along the lunar crescent carved across pitch-dark negative space.',
+    src: '/assets/photo-crescent.webp',
+  },
+  {
     id: 'sunset',
-    title: 'Afterglow Over Dhaka',
-    meta: 'Wide Frame · Rooftop',
+    title: 'Horizon Over Dhaka',
+    meta: 'Real Shot · Wide Frame',
     category: 'HORIZON',
     date: 'Dhaka, Bangladesh',
     story:
-      'Low sun burning through dusk cloud strata across the city silhouette.',
+      'Golden sunset bleeding across the city skyline before night takes over the horizon.',
     src: '/assets/photo-sunset.webp',
+  },
+  {
+    id: 'nightlantern',
+    title: 'Bokeh & Night Glow',
+    meta: 'Real Shot · Vertical Study',
+    category: 'NIGHTLIGHT',
+    date: 'Dhaka, Bangladesh',
+    story:
+      'A hanging lantern surrounded by soft tangled light strands emerging out of deep evening shadow.',
+    src: '/assets/photo-nightlantern.webp',
+  },
+  {
+    id: 'daymoon',
+    title: 'Daylight Moon',
+    meta: 'Real Shot · Minimal',
+    category: 'CELESTIAL',
+    date: 'Dhaka, Bangladesh',
+    story: 'Pale moon suspended calmly inside soft afternoon cloud strata.',
+    src: '/assets/photo-daymoon.webp',
   },
   {
     id: 'quartermoon',
     title: 'Half-Lit Geometry',
-    meta: 'Telephoto · Minimalist',
+    meta: 'Real Shot · Telephoto',
     category: 'CELESTIAL',
     date: 'Night Sky',
-    story:
-      'Quiet half-moon geometry suspended in pure dark negative space.',
+    story: 'Clean half-moon geometry floating in obsidian negative space.',
     src: '/assets/photo-quartermoon.webp',
+  },
+  {
+    id: 'twilight',
+    title: 'Twilight Clouds',
+    meta: 'Real Shot · Dusk',
+    category: 'HORIZON',
+    date: 'Dhaka, Bangladesh',
+    story: 'Evening cloud clusters drifting above dark tree silhouettes.',
+    src: '/assets/photo-twilight.webp',
   },
 ];
 
-export const RECOGNITIONS: RecognitionItem[] = [
+/**
+ * 3D floating competition & CodeChef 2★ cards replacing meermohsin.me's Awwwards cards
+ * inside the split-curtain 3D terrain showcase (rec_140944).
+ */
+export const COMPETITION_CARDS: CompetitionCardData[] = [
   {
-    id: 'rec-rto',
-    title: '6th International Robo Tech Olympiad',
-    badge: 'OFFICIAL SHOWCASE',
-    project: 'circuitসৈনিক — Line-Following Robot',
-    year: '2026',
-    type: 'Hardware',
+    id: 'codechef',
+    eyebrow: 'COMPETITIVE PROGRAMMING',
+    title: 'CodeChef 2★',
+    headline: 'Peak 1513.',
+    subline: 'Handle: rijvi5060',
+    meta: 'Rating 1470 · 35 Problems Solved · 6 Contests (Dec 2026)',
+    footerLeft: 'RAGIV YESAR RIJVI',
+    footerRight: '★ ★',
+    bg: '#e63946',
+    accent: '#ffffff',
+    text: '#ffffff',
+    subText: 'rgba(255,255,255,0.88)',
   },
   {
-    id: 'rec-diu',
-    title: 'DIU Sustainable Project Competition',
-    badge: 'TEAM PROTOTYPE',
-    project: 'EcoSentinel — AIoT Water Guardian',
-    year: '2026',
-    type: 'Hardware',
+    id: 'rto',
+    eyebrow: 'ROBOTICS ARENA · 2026',
+    title: '6th Intl. Robo Tech',
+    headline: 'Olympiad.',
+    subline: 'circuitসৈনিক (LFR)',
+    meta: '16-Ch IR MUX Array · 3× HC-SR04 Ultrasonic · LiPo Power',
+    footerLeft: 'OFFICIAL SHOWCASE',
+    footerRight: '2026',
+    bg: '#dce9ec',
+    accent: '#0b0b0d',
+    text: '#0b0b0d',
+    subText: 'rgba(11,11,13,0.7)',
   },
   {
-    id: 'rec-abc',
-    title: 'AI Builder Congress',
-    badge: 'LIVE WEB DEPLOY',
-    project: 'Hyperion: FruitAnatomy 3D',
-    year: '2026',
-    type: 'AI & Web',
+    id: 'takeoff',
+    eyebrow: 'PROGRAMMING CONTEST',
+    title: 'Take-Off Prelim.',
+    headline: '12th Place.',
+    subline: 'Competitive C / C++',
+    meta: 'Top-ranked performance under timed algorithmic pressure',
+    footerLeft: 'ALGORITHMS & DSA',
+    footerRight: '#12',
+    bg: '#6d28d9',
+    accent: '#ffffff',
+    text: '#ffffff',
+    subText: 'rgba(255,255,255,0.86)',
   },
   {
-    id: 'rec-adf',
-    title: 'AI Dev Fest · Vibe Coding',
-    badge: 'COMPETITION BUILD',
-    project: 'Tender Package Builder',
-    year: '2026',
-    type: 'AI & Web',
+    id: 'ecosentinel',
+    eyebrow: 'DIU SUSTAINABLE · 2026',
+    title: 'EcoSentinel',
+    headline: 'Water AIoT.',
+    subline: 'Plastic & Turbidity',
+    meta: 'Team project presented at DIU Sustainable Project Competition',
+    footerLeft: 'TEAM BUILD',
+    footerRight: '2026',
+    bg: '#0f172a',
+    accent: '#ef4444',
+    text: '#f8fafc',
+    subText: 'rgba(248,250,252,0.75)',
   },
   {
-    id: 'rec-takeoff',
-    title: 'Take-Off Programming Contest',
-    badge: '12TH PLACE · PRELIMINARY',
-    project: 'Competitive Programming (C / C++)',
-    year: '2026',
-    type: 'Algorithms',
+    id: 'ai-fests',
+    eyebrow: 'AI HACKATHONS · 2026',
+    title: 'AI Builder & Fest',
+    headline: 'Live Builds.',
+    subline: 'Hyperion · Tender',
+    meta: 'AI Builder Congress & AI Dev Fest (Vibe Coding)',
+    footerLeft: 'WEB & AI',
+    footerRight: 'LIVE',
+    bg: '#7f1d1d',
+    accent: '#f8fafc',
+    text: '#ffffff',
+    subText: 'rgba(255,255,255,0.82)',
   },
 ];
 
@@ -441,4 +519,5 @@ export const COMMUNITIES = [
   'Computer Programming Contest (CPC)',
   'Data Science Club',
   'Chess Club',
+  'Mobile Legends Esports (MPL / MRO)',
 ];
