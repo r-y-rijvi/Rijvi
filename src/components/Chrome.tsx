@@ -127,6 +127,15 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
         <div className="chrome-nav__col">
           <a
             className="chrome-nav__link"
+            href={PROFILE.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className="chrome-nav__plus">+</span>
+            GITHUB
+          </a>
+          <a
+            className="chrome-nav__link"
             href={PROFILE.linkedinUrl}
             target="_blank"
             rel="noreferrer"
@@ -167,6 +176,9 @@ export function Chrome({ onNavigate, onOpenContact, onRedBand }: ChromeProps) {
           </button>
         ))}
         <div className="mobile-menu-socials">
+          <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer">
+            GITHUB
+          </a>
           <a href={PROFILE.linkedinUrl} target="_blank" rel="noreferrer">
             LINKEDIN
           </a>

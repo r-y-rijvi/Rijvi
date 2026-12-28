@@ -93,6 +93,9 @@ export function ContactAndFooter({
           <span>© 2026 {PROFILE.fullName}</span>
           <div className="footer__links">
             <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+            <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
             <a href={PROFILE.linkedinUrl} target="_blank" rel="noreferrer">
               LinkedIn
             </a>

@@ -55,6 +55,7 @@ export const PROFILE = {
     'https://api.whatsapp.com/send/?phone=8801730510660&text=Hi%20Rijvi%2C%20I%20saw%20your%20portfolio%20and%20would%20love%20to%20connect.',
   linkedinUrl: 'https://www.linkedin.com/in/ragiv-yesar-rijvi-57a107442',
   codechefUrl: 'https://www.codechef.com/users/rijvi5060',
+  githubUrl: 'https://github.com/r-y-rijvi',
   roles: ['CSE UNDERGRADUATE', 'WEB & IOT DEVELOPER', 'ROBOTICS BUILDER'],
   university: 'Daffodil International University',
   degree: 'BSc in Computer Science & Engineering (Ongoing)',
