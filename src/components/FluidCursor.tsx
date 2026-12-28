@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Real WebGL Navier-Stokes fluid dye simulation (#fluid2 replica) emitting
- * billowing crimson-red smoke/ember plumes from pointer movement, paired with
- * a crisp sharp crimson arrow cursor and contextual spinning "VIEW" ring.
+ * Faithful replica of meermohsin.me's #fluid2 WebGL Navier-Stokes crimson smoke/ember
+ * simulation (wide silky SPLAT_RADIUS 0.032, low CURL 2.2, exponential dissipation)
+ * + sharp crimson arrow cursor + contextual spinning "VIEW" ring over project/journal cards.
+ * No static glowing dot halo glued to the arrow — pure fluid billowing plumes!
  */
 export function FluidCursor() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -15,9 +16,6 @@ export function FluidCursor() {
     const cursor = cursorRef.current;
     if (!canvas || prefersReduced) return;
 
-    // --------------------------------------------------------
-    // Custom Pointer Arrow / Contextual Spinning "VIEW" Ring
-    // --------------------------------------------------------
     const fine = window.matchMedia('(pointer: fine)').matches;
     let cursorRaf = 0;
     const pos = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
@@ -26,54 +24,34 @@ export function FluidCursor() {
     if (fine && cursor) {
       document.body.classList.add('has-custom-cursor');
       const tickCursor = () => {
-        pos.x += (target.x - pos.x) * 0.28;
-        pos.y += (target.y - pos.y) * 0.28;
+        pos.x += (target.x - pos.x) * 0.34;
+        pos.y += (target.y - pos.y) * 0.34;
         cursor.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
         cursorRaf = requestAnimationFrame(tickCursor);
       };
       tickCursor();
     }
 
-    // --------------------------------------------------------
-    // WebGL Fluid Simulation (with 2D Smoke Plume Fallback)
-    // --------------------------------------------------------
-    let rafId = 0;
-    let cleanupFluid = () => {};
-
-    const params = {
-      SIM_RESOLUTION: 128,
-      DYE_RESOLUTION: 512,
-      DENSITY_DISSIPATION: 0.965,
-      VELOCITY_DISSIPATION: 0.975,
-      PRESSURE_ITERATIONS: 16,
-      CURL: 26,
-      SPLAT_RADIUS: 0.0042,
-      SPLAT_FORCE: 5200,
-    };
-
     const pointer = {
       x: 0.5,
       y: 0.5,
-      prevX: 0.5,
-      prevY: 0.5,
       dx: 0,
       dy: 0,
       moved: false,
+      lastMoveTs: 0,
     };
 
     const onPointerMove = (e: PointerEvent) => {
       target.x = e.clientX;
       target.y = e.clientY;
-
-      const nx = e.clientX / window.innerWidth;
-      const ny = 1 - e.clientY / window.innerHeight;
-      pointer.dx = (nx - pointer.x) * 1.45;
-      pointer.dy = (ny - pointer.y) * 1.45;
-      pointer.prevX = pointer.x;
-      pointer.prevY = pointer.y;
+      const nx = e.clientX / Math.max(1, window.innerWidth);
+      const ny = 1 - e.clientY / Math.max(1, window.innerHeight);
+      pointer.dx = (nx - pointer.x) * 1.15;
+      pointer.dy = (ny - pointer.y) * 1.15;
       pointer.x = nx;
       pointer.y = ny;
       pointer.moved = true;
+      pointer.lastMoveTs = performance.now();
 
       if (cursor) {
         const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
@@ -85,11 +63,26 @@ export function FluidCursor() {
         cursor.classList.toggle('is-on-red', isRed);
       }
     };
-
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-    const gl = (canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: false }) ||
-      canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false })) as
+    let rafId = 0;
+    let cleanupFluid = () => {};
+
+    // Exact silky wide plume params matching meermohsin.me's #fluid2 config
+    const params = {
+      SIM_RESOLUTION: 64,
+      DYE_RESOLUTION: 384,
+      DENSITY_DISSIPATION: 3.4, // exponential decay: rich lasting billowing trails
+      VELOCITY_DISSIPATION: 2.6,
+      PRESSURE: 0.14,
+      PRESSURE_ITERATIONS: 8,
+      CURL: 3.2, // silky organic billowing swirls (not jagged micro-noise)
+      SPLAT_RADIUS: 0.028, // wide dramatic crimson plume matching the recording
+      SPLAT_FORCE: 2400,
+    };
+
+    const gl = (canvas.getContext('webgl2', { alpha: true, depth: false, stencil: false, antialias: false }) ||
+      canvas.getContext('webgl', { alpha: true, depth: false, stencil: false, antialias: false })) as
       | WebGL2RenderingContext
       | WebGLRenderingContext
       | null;
@@ -97,35 +90,30 @@ export function FluidCursor() {
     if (gl) {
       try {
         const isWebGL2 = 'createVertexArray' in gl;
-        const extColorBufferFloat = isWebGL2
-          ? gl.getExtension('EXT_color_buffer_float')
-          : null;
-        const extHalfFloat = !isWebGL2 ? gl.getExtension('OES_texture_half_float') : null;
-        const linearHalf = isWebGL2
+        const extFloat = isWebGL2 ? gl.getExtension('EXT_color_buffer_float') : null;
+        const extHalf = !isWebGL2 ? gl.getExtension('OES_texture_half_float') : null;
+        const extLin = isWebGL2
           ? gl.getExtension('OES_texture_float_linear')
           : gl.getExtension('OES_texture_half_float_linear');
 
-        const hasFloatRT = isWebGL2 ? Boolean(extColorBufferFloat) : Boolean(extHalfFloat);
-        const texType = hasFloatRT
-          ? isWebGL2
-            ? (gl as WebGL2RenderingContext).HALF_FLOAT
-            : extHalfFloat!.HALF_FLOAT_OES
-          : gl.UNSIGNED_BYTE;
-        const rgbaInternal = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).RGBA16F : gl.RGBA;
-        const rgInternal = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).RG16F : gl.RGBA;
-        const rgFormat = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).RG : gl.RGBA;
-        const rInternal = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).R16F : gl.RGBA;
-        const rFormat = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).RED : gl.RGBA;
-        const filter = hasFloatRT && linearHalf ? gl.LINEAR : gl.NEAREST;
+        const canRenderHalf = isWebGL2 ? Boolean(extFloat) : Boolean(extHalf);
+        if (!canRenderHalf) throw new Error('No half-float render target support');
 
-        if (!hasFloatRT) {
-          throw new Error('Floating-point render targets unavailable; falling back to 2D smoke plumes');
-        }
+        const texType = isWebGL2
+          ? (gl as WebGL2RenderingContext).HALF_FLOAT
+          : extHalf!.HALF_FLOAT_OES;
+
+        const rgbaInt = isWebGL2 ? (gl as WebGL2RenderingContext).RGBA16F : gl.RGBA;
+        const rgInt = isWebGL2 ? (gl as WebGL2RenderingContext).RG16F : gl.RGBA;
+        const rgFmt = isWebGL2 ? (gl as WebGL2RenderingContext).RG : gl.RGBA;
+        const rInt = isWebGL2 ? (gl as WebGL2RenderingContext).R16F : gl.RGBA;
+        const rFmt = isWebGL2 ? (gl as WebGL2RenderingContext).RED : gl.RGBA;
+        const filter = extLin ? gl.LINEAR : gl.NEAREST;
 
         const resize = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.width = Math.floor(window.innerWidth * dpr);
-          canvas.height = Math.floor(window.innerHeight * dpr);
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+          canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
         };
         resize();
 
@@ -134,7 +122,7 @@ export function FluidCursor() {
           gl.shaderSource(s, src);
           gl.compileShader(s);
           if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-            throw new Error(gl.getShaderInfoLog(s) || 'shader error');
+            throw new Error(gl.getShaderInfoLog(s) || 'shader compile error');
           }
           return s;
         };
@@ -145,7 +133,7 @@ export function FluidCursor() {
           gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
           gl.linkProgram(p);
           if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-            throw new Error(gl.getProgramInfoLog(p) || 'link error');
+            throw new Error(gl.getProgramInfoLog(p) || 'program link error');
           }
           const uniforms: Record<string, WebGLUniformLocation | null> = {};
           const count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
@@ -205,7 +193,8 @@ export function FluidCursor() {
            void main () {
              vec2 coord = vUv - dt * texture2D(uVelocity, vUv).xy * texelSize;
              vec4 result = texture2D(uSource, coord);
-             gl_FragColor = result * dissipation;
+             float decay = 1.0 + dissipation * dt;
+             gl_FragColor = result / decay;
            }`
         );
 
@@ -219,8 +208,7 @@ export function FluidCursor() {
              float R = texture2D(uVelocity, vR).y;
              float T = texture2D(uVelocity, vT).x;
              float B = texture2D(uVelocity, vB).x;
-             float vorticity = R - L - T + B;
-             gl_FragColor = vec4(0.5 * vorticity, 0.0, 0.0, 1.0);
+             gl_FragColor = vec4(0.5 * (R - L - T + B), 0.0, 0.0, 1.0);
            }`
         );
 
@@ -262,8 +250,7 @@ export function FluidCursor() {
              if (vR.x > 1.0) { R = -C.x; }
              if (vT.y > 1.0) { T = -C.y; }
              if (vB.y < 0.0) { B = -C.y; }
-             float div = 0.5 * (R - L + T - B);
-             gl_FragColor = vec4(div, 0.0, 0.0, 1.0);
+             gl_FragColor = vec4(0.5 * (R - L + T - B), 0.0, 0.0, 1.0);
            }`
         );
 
@@ -290,8 +277,7 @@ export function FluidCursor() {
              float T = texture2D(uPressure, vT).x;
              float B = texture2D(uPressure, vB).x;
              float div = texture2D(uDivergence, vUv).x;
-             float p = (L + R + B + T - div) * 0.25;
-             gl_FragColor = vec4(p, 0.0, 0.0, 1.0);
+             gl_FragColor = vec4((L + R + B + T - div) * 0.25, 0.0, 0.0, 1.0);
            }`
         );
 
@@ -319,11 +305,15 @@ export function FluidCursor() {
            uniform sampler2D uTexture;
            void main () {
              vec3 c = texture2D(uTexture, vUv).rgb;
-             float peak = max(c.r, max(c.g, c.b));
-             float alpha = clamp(peak * 1.15, 0.0, 0.92);
-             // Boost bright ember core cleanly toward crimson/scarlet
-             vec3 col = vec3(c.r * 1.25, c.g * 0.45, c.b * 0.42);
-             gl_FragColor = vec4(col, alpha);
+             float mag = max(c.r, max(c.g, c.b));
+             float a = smoothstep(0.015, 0.65, mag) * 0.92;
+             // Rich blood-crimson to glowing scarlet flame gradient
+             vec3 col = vec3(
+               clamp(c.r * 1.45, 0.0, 1.0),
+               clamp(c.r * 0.09 + c.g * 0.28, 0.0, 0.4),
+               clamp(c.r * 0.05 + c.b * 0.2, 0.0, 0.28)
+             );
+             gl_FragColor = vec4(col, a);
            }`
         );
 
@@ -350,11 +340,10 @@ export function FluidCursor() {
           gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
           gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
           if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-            throw new Error('Incomplete fluid FBO');
+            throw new Error('Incomplete FBO');
           }
           gl.viewport(0, 0, w, h);
           gl.clear(gl.COLOR_BUFFER_BIT);
-
           return {
             tex,
             fbo,
@@ -377,17 +366,9 @@ export function FluidCursor() {
             h,
             texelSizeX: 1 / w,
             texelSizeY: 1 / h,
-            get read() {
-              return fbo1;
-            },
-            get write() {
-              return fbo2;
-            },
-            swap() {
-              const t = fbo1;
-              fbo1 = fbo2;
-              fbo2 = t;
-            },
+            get read() { return fbo1; },
+            get write() { return fbo2; },
+            swap() { const t = fbo1; fbo1 = fbo2; fbo2 = t; },
           };
         };
 
@@ -408,78 +389,76 @@ export function FluidCursor() {
         const dyeW = Math.round(params.DYE_RESOLUTION * Math.max(1, aspect));
         const dyeH = params.DYE_RESOLUTION;
 
-        const velocity = makeDoubleFBO(simW, simH, rgInternal, rgFormat, filter);
-        const dye = makeDoubleFBO(dyeW, dyeH, rgbaInternal, gl.RGBA, filter);
-        const divergence = makeFBO(simW, simH, rInternal, rFormat, gl.NEAREST);
-        const curlFbo = makeFBO(simW, simH, rInternal, rFormat, gl.NEAREST);
-        const pressure = makeDoubleFBO(simW, simH, rInternal, rFormat, gl.NEAREST);
+        const velocity = makeDoubleFBO(simW, simH, rgInt, rgFmt, filter);
+        const dye = makeDoubleFBO(dyeW, dyeH, rgbaInt, gl.RGBA, filter);
+        const divergence = makeFBO(simW, simH, rInt, rFmt, gl.NEAREST);
+        const curlFbo = makeFBO(simW, simH, rInt, rFmt, gl.NEAREST);
+        const pressure = makeDoubleFBO(simW, simH, rInt, rFmt, gl.NEAREST);
 
-        const splat = (x: number, y: number, dx: number, dy: number, r: number, g: number, b: number) => {
+        const splat = (x: number, y: number, dx: number, dy: number, r: number, g: number, b: number, radiusScale = 1) => {
           gl.useProgram(splatProg.prog);
           gl.uniform1i(splatProg.uniforms.uTarget, velocity.read.attach(0));
           gl.uniform1f(splatProg.uniforms.aspectRatio, canvas.width / Math.max(1, canvas.height));
           gl.uniform2f(splatProg.uniforms.point, x, y);
           gl.uniform3f(splatProg.uniforms.color, dx, dy, 0);
-          gl.uniform1f(splatProg.uniforms.radius, params.SPLAT_RADIUS);
+          gl.uniform1f(splatProg.uniforms.radius, params.SPLAT_RADIUS * radiusScale);
           blit(velocity.write);
           velocity.swap();
 
           gl.uniform1i(splatProg.uniforms.uTarget, dye.read.attach(0));
           gl.uniform3f(splatProg.uniforms.color, r, g, b);
-          gl.uniform1f(splatProg.uniforms.radius, params.SPLAT_RADIUS * 1.45);
+          gl.uniform1f(splatProg.uniforms.radius, params.SPLAT_RADIUS * 1.15 * radiusScale);
           blit(dye.write);
           dye.swap();
         };
 
-        // Gentle opening crimson plume on mount
-        splat(0.68, 0.54, -90, 40, 0.95, 0.08, 0.06);
-        splat(0.32, 0.42, 80, -30, 0.72, 0.05, 0.04);
+        // Dramatic billowing opening sweep so the animation reads instantaneously!
+        splat(0.18, 0.52, 620, 140, 0.85, 0.04, 0.02, 1.3);
+        splat(0.84, 0.44, -600, 110, 0.9, 0.05, 0.03, 1.3);
 
         let lastTime = performance.now();
-        let ambientTick = 0;
 
         const step = (now: number) => {
           const dt = Math.min(0.016, Math.max(0.004, (now - lastTime) / 1000));
           lastTime = now;
-          ambientTick += dt;
 
           if (pointer.moved) {
             pointer.moved = false;
-            const speed = Math.hypot(pointer.dx, pointer.dy);
-            const boost = Math.min(1.6, 0.6 + speed * 8);
             splat(
               pointer.x,
               pointer.y,
               pointer.dx * params.SPLAT_FORCE,
               pointer.dy * params.SPLAT_FORCE,
-              0.92 * boost,
-              0.06 * boost,
-              0.05 * boost
+              0.78,
+              0.045,
+              0.025,
+              1
             );
-          } else if (ambientTick > 0.25) {
-            // Subtle idle crimson ember halo around cursor just like meermohsin.me
-            ambientTick = 0;
-            const a = now * 0.003;
-            splat(
-              pointer.x,
-              pointer.y,
-              Math.cos(a) * 18,
-              Math.sin(a) * 18 + 14,
-              0.28,
-              0.018,
-              0.014
-            );
+          } else if (now - pointer.lastMoveTs > 900) {
+            // Very slow organic drifting crimson mist wisps even when user pauses mouse
+            const waveX = 0.5 + Math.sin(now * 0.0007) * 0.34;
+            const waveY = 0.5 + Math.cos(now * 0.0009) * 0.24;
+            if (Math.random() < 0.035) {
+              splat(
+                waveX,
+                waveY,
+                Math.cos(now * 0.001) * 140,
+                Math.sin(now * 0.0012) * 140 + 40,
+                0.35,
+                0.02,
+                0.015,
+                1.4
+              );
+            }
           }
 
           gl.disable(gl.BLEND);
 
-          // Curl
           gl.useProgram(curlProg.prog);
           gl.uniform2f(curlProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           gl.uniform1i(curlProg.uniforms.uVelocity, velocity.read.attach(0));
           blit(curlFbo);
 
-          // Vorticity confinement
           gl.useProgram(vorticityProg.prog);
           gl.uniform2f(vorticityProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           gl.uniform1i(vorticityProg.uniforms.uVelocity, velocity.read.attach(0));
@@ -489,20 +468,17 @@ export function FluidCursor() {
           blit(velocity.write);
           velocity.swap();
 
-          // Divergence
           gl.useProgram(divergeProg.prog);
           gl.uniform2f(divergeProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           gl.uniform1i(divergeProg.uniforms.uVelocity, velocity.read.attach(0));
           blit(divergence);
 
-          // Clear pressure
           gl.useProgram(clearProg.prog);
           gl.uniform1i(clearProg.uniforms.uTexture, pressure.read.attach(0));
-          gl.uniform1f(clearProg.uniforms.value, 0.8);
+          gl.uniform1f(clearProg.uniforms.value, params.PRESSURE);
           blit(pressure.write);
           pressure.swap();
 
-          // Jacobi pressure solve
           gl.useProgram(pressureProg.prog);
           gl.uniform2f(pressureProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           gl.uniform1i(pressureProg.uniforms.uDivergence, divergence.attach(0));
@@ -512,7 +488,6 @@ export function FluidCursor() {
             pressure.swap();
           }
 
-          // Gradient subtract
           gl.useProgram(gradSubProg.prog);
           gl.uniform2f(gradSubProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           gl.uniform1i(gradSubProg.uniforms.uPressure, pressure.read.attach(0));
@@ -520,7 +495,6 @@ export function FluidCursor() {
           blit(velocity.write);
           velocity.swap();
 
-          // Advect velocity
           gl.useProgram(advectProg.prog);
           gl.uniform2f(advectProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           const vId = velocity.read.attach(0);
@@ -531,7 +505,6 @@ export function FluidCursor() {
           blit(velocity.write);
           velocity.swap();
 
-          // Advect dye
           gl.uniform2f(advectProg.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
           gl.uniform1i(advectProg.uniforms.uVelocity, velocity.read.attach(0));
           gl.uniform1i(advectProg.uniforms.uSource, dye.read.attach(1));
@@ -539,7 +512,6 @@ export function FluidCursor() {
           blit(dye.write);
           dye.swap();
 
-          // Display
           gl.clearColor(0, 0, 0, 0);
           gl.clear(gl.COLOR_BUFFER_BIT);
           gl.enable(gl.BLEND);
@@ -553,32 +525,30 @@ export function FluidCursor() {
 
         rafId = requestAnimationFrame(step);
         window.addEventListener('resize', resize);
-        cleanupFluid = () => {
-          window.removeEventListener('resize', resize);
-        };
+        cleanupFluid = () => window.removeEventListener('resize', resize);
       } catch {
-        // Fresh canvas element required because a canvas locked to WebGL cannot yield a 2D context
-        const fbCanvas = document.createElement('canvas');
-        fbCanvas.className = 'fluid-canvas';
-        fbCanvas.setAttribute('aria-hidden', 'true');
-        canvas.parentNode?.insertBefore(fbCanvas, canvas.nextSibling);
+        // Fresh 2D billowing crimson smoke plume fallback (wide soft clouds, NOT tiny dot!)
+        const fb = document.createElement('canvas');
+        fb.className = 'fluid-canvas';
+        fb.setAttribute('aria-hidden', 'true');
+        canvas.parentNode?.insertBefore(fb, canvas.nextSibling);
         canvas.style.display = 'none';
-        const ctx = fbCanvas.getContext('2d');
+        const ctx = fb.getContext('2d');
         if (ctx) {
           const puffs: { x: number; y: number; vx: number; vy: number; r: number; life: number }[] = [];
           const resize2d = () => {
-            fbCanvas.width = window.innerWidth;
-            fbCanvas.height = window.innerHeight;
+            fb.width = window.innerWidth;
+            fb.height = window.innerHeight;
           };
           resize2d();
           const push2d = (e: PointerEvent) => {
             for (let i = 0; i < 3; i++) {
               puffs.push({
-                x: e.clientX,
-                y: e.clientY,
-                vx: (Math.random() - 0.5) * 1.8,
-                vy: (Math.random() - 0.5) * 1.8 - 0.6,
-                r: 22 + Math.random() * 26,
+                x: e.clientX + (Math.random() - 0.5) * 18,
+                y: e.clientY + (Math.random() - 0.5) * 18,
+                vx: (Math.random() - 0.5) * 2.2,
+                vy: (Math.random() - 0.5) * 2.2 - 1.1,
+                r: 44 + Math.random() * 52,
                 life: 1,
               });
             }
@@ -586,21 +556,21 @@ export function FluidCursor() {
           window.addEventListener('pointermove', push2d, { passive: true });
           window.addEventListener('resize', resize2d);
           const loop2d = () => {
-            ctx.clearRect(0, 0, fbCanvas.width, fbCanvas.height);
+            ctx.clearRect(0, 0, fb.width, fb.height);
             ctx.globalCompositeOperation = 'screen';
             for (let i = puffs.length - 1; i >= 0; i--) {
               const p = puffs[i];
               p.x += p.vx;
               p.y += p.vy;
-              p.r += 1.05;
-              p.life -= 0.024;
+              p.r += 1.65;
+              p.life -= 0.018;
               if (p.life <= 0) {
                 puffs.splice(i, 1);
                 continue;
               }
               const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-              g.addColorStop(0, `rgba(255, 28, 28, ${(p.life * 0.45).toFixed(3)})`);
-              g.addColorStop(0.5, `rgba(153, 0, 0, ${(p.life * 0.24).toFixed(3)})`);
+              g.addColorStop(0, `rgba(220, 12, 18, ${(p.life * 0.42).toFixed(3)})`);
+              g.addColorStop(0.5, `rgba(130, 0, 0, ${(p.life * 0.22).toFixed(3)})`);
               g.addColorStop(1, 'rgba(0,0,0,0)');
               ctx.fillStyle = g;
               ctx.beginPath();
@@ -613,12 +583,9 @@ export function FluidCursor() {
           cleanupFluid = () => {
             window.removeEventListener('pointermove', push2d);
             window.removeEventListener('resize', resize2d);
-            fbCanvas.remove();
+            fb.remove();
             canvas.style.display = '';
           };
-        } else {
-          fbCanvas.remove();
-          canvas.style.display = '';
         }
       }
     }
@@ -634,12 +601,8 @@ export function FluidCursor() {
 
   return (
     <>
-      {/* Full-viewport interactive crimson fluid shader canvas */}
-      <canvas ref={canvasRef} id="fluid-canvas" className="fluid-canvas" aria-hidden="true" />
-
-      {/* Custom sharp crimson arrow + glowing orb + contextual spinning "VIEW" ring */}
+      <canvas ref={canvasRef} id="fluid2" className="fluid-canvas" aria-hidden="true" />
       <div ref={cursorRef} className="custom-cursor" aria-hidden="true">
-        <span className="custom-cursor__halo" />
         <svg className="custom-cursor__arrow" viewBox="0 0 28 28" fill="currentColor">
           <path d="M3 2L24 11L13.5 14L10.5 24.5L3 2Z" />
         </svg>

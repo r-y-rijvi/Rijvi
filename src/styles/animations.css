@@ -1,0 +1,335 @@
+/* =========================================================
+   ANIMATED PARITY LAYER (MATCHING MEERMOHSIN.ME MOTION)
+   ========================================================= */
+
+/* Fluid billowing crimson plumes — remove static glowing arrow dot */
+.custom-cursor__halo {
+  display: none !important;
+}
+
+.chrome-brand__spinner {
+  display: inline-flex;
+  transform-style: preserve-3d;
+}
+
+/* Rising / Descending Animated Flame Transition Curtains */
+.fire-transition {
+  position: relative;
+  width: 100%;
+  height: clamp(130px, 22svh, 240px);
+  background: #000000;
+  overflow: hidden;
+  z-index: 2;
+  margin-top: -1px;
+  margin-bottom: -1px;
+}
+
+.fire-transition__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Blur-to-sharp editorial word/char spans */
+.cin-word,
+.fact-char,
+.fact-word,
+.j-word,
+.m-word {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+/* =========================================================
+   PINNED CAPABILITIES STAGE (WIREFRAME DRAW + RUTHIE + TORN BANNER)
+   ========================================================= */
+.capabilities-pin {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100svh;
+  min-height: 680px;
+  background: #000000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.capabilities__crest-fixed {
+  position: absolute;
+  top: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  pointer-events: none;
+}
+
+.capabilities__crest-fixed span {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.capabilities__word-stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cap-word-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-script);
+  font-size: clamp(6rem, 19vw, 18rem);
+  line-height: 0.85;
+  color: var(--red-bright);
+  text-shadow: 0 0 60px rgba(214, 4, 7, 0.32);
+  white-space: nowrap;
+}
+
+.cap-char-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0 0.04em;
+}
+
+.cap-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Mouse-following 3D tilted hardware card peeking inside the script */
+.capabilities__float-wrap {
+  position: absolute;
+  left: 26%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+  width: min(28vw, 340px);
+}
+
+.capabilities__float-wrap .capabilities__tilt-card {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  transform: none;
+  opacity: 0.86;
+  border: 1px solid rgba(214, 4, 7, 0.55);
+  box-shadow: 0 24px 72px rgba(153, 0, 0, 0.45);
+}
+
+.capabilities__points-stage {
+  position: absolute;
+  right: 4%;
+  bottom: 15%;
+  z-index: 6;
+  width: min(28vw, 320px);
+  text-align: right;
+  pointer-events: none;
+}
+
+.cap-pts {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.cap-pt-mask {
+  overflow: hidden;
+}
+
+.cap-pt {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.82);
+  will-change: transform, opacity;
+}
+
+.cap-pt--heading {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--red-glow);
+  margin-bottom: 0.25rem;
+}
+
+.capabilities__mobile-only {
+  display: none;
+}
+
+/* Fullscreen rising jagged torn-paper crimson banner inside pinned Capabilities */
+.torn-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: radial-gradient(circle at 50% 45%, #a80000 0%, #6e0000 62%, #3a0002 100%);
+  color: #090000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.torn-line-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.torn-line-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* =========================================================
+   PINNED 5-CARD DEPTH STACK WORK SHOWCASE (Mp(offset))
+   ========================================================= */
+.work__stack-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 54svh, 520px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.work__stack-card {
+  position: absolute;
+  width: min(100%, 620px);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: #08080a;
+  box-shadow: 0 38px 100px rgba(0, 0, 0, 0.78);
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: border-color 0.3s ease;
+}
+
+.work__stack-card:hover {
+  border-color: var(--red-bright);
+}
+
+.work__stack-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.w-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.w-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Masked headings & explosive CTA chars */
+.jh-mask {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.jh-word {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+.journal__title-script {
+  font-family: var(--font-script);
+  font-size: 1.18em;
+  text-transform: none;
+  color: var(--red-bright);
+}
+
+.cta-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.cta-char {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+.cta-section__script {
+  display: block;
+  font-family: var(--font-script);
+  font-size: 1.2em;
+  font-weight: 400;
+  text-transform: none;
+  color: var(--red-bright);
+  line-height: 0.8;
+  margin-top: 0.14em;
+}
+
+/* Keep fixed chrome text clean with zero overlap in pinned sections */
+.work {
+  height: 100svh;
+  min-height: 680px;
+}
+
+@media (max-width: 860px) {
+  .capabilities-pin {
+    height: auto;
+    min-height: 0;
+    padding: 5.5rem 1.4rem 3.5rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .capabilities__word-stage,
+  .capabilities__float-wrap,
+  .capabilities__points-stage,
+  .capabilities__crest-fixed,
+  .torn-overlay {
+    display: none;
+  }
+  .capabilities__mobile-only {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    position: relative;
+    z-index: 3;
+  }
+  .capabilities__mobile-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 300;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .capabilities__mobile-card p {
+    color: var(--ink-dim);
+    margin-bottom: 1rem;
+  }
+  .work {
+    height: auto;
+    min-height: 0;
+  }
+  .work__stack-viewport {
+    height: 260px;
+  }
+}
