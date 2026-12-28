@@ -676,82 +676,233 @@
 }
 
 @media (max-width: 860px) {
-  .capabilities-pin {
-    height: auto;
-    min-height: 0;
-    padding: 5.5rem 1.4rem 3.5rem;
-    flex-direction: column;
-    align-items: stretch;
+  /* Keep hero bio cleanly below spinning sigil and clear of mobile menu button */
+  .hero__bio {
+    top: 5.6rem !important;
+    left: 1.25rem !important;
+    right: 5rem !important;
+    max-width: none !important;
   }
-  .capabilities__word-stage,
-  .capabilities__float-wrap,
-  .capabilities__points-stage,
-  .cap-crest-hero,
-  .torn-overlay {
-    display: none;
+
+  /* Full PC-parity pinned Capabilities stage (wireframe, sigil, floating crimson card, LEGACY -> 3D WEB, torn-paper quote) */
+  .capabilities-pin {
+    height: 100svh;
+    min-height: 580px;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .capabilities__mobile-only {
+    display: none;
+  }
+  .cap-crest-hero__svg {
+    width: clamp(230px, 72vw, 360px);
+  }
+  .capabilities__float-wrap {
+    top: 26%;
+    width: min(56vw, 240px);
+  }
+  .cap-word-slide {
+    font-size: clamp(3.5rem, 18.5vw, 6.2rem);
+  }
+  .capabilities__points-stage {
+    left: 0;
+    right: 0;
+    bottom: 14%;
+    width: 100%;
+    text-align: center;
+    padding: 0 1.2rem;
+  }
+  .cap-pts {
+    left: 0;
+    right: 0;
+    align-items: center;
+  }
+  .cap-pt {
+    font-size: 0.9rem;
+  }
+
+  /* Full PC-parity Torn-Paper Quote Banner with user silhouette on mobile */
+  .torn-banner__edge-img {
+    height: clamp(44px, 7.2svh, 70px);
+  }
+  .torn-banner__inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 0.95rem;
+    padding: 3.4rem 1.4rem;
+  }
+  .torn-banner__left {
+    font-size: clamp(1.55rem, 7vw, 2.25rem);
+  }
+  .torn-banner__silhouette-img {
+    width: clamp(128px, 38vw, 178px);
+    max-height: 36svh;
+    margin: 0 auto;
+  }
+  .torn-banner__right {
+    text-align: center;
+    font-size: clamp(0.92rem, 3.8vw, 1.15rem);
+  }
+
+  /* Full PC-parity pinned 3D Album-Flip Work Showcase on mobile */
+  .work {
+    height: 100svh;
+    min-height: 600px;
+    padding: 4.5rem 1.15rem 5.1rem;
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
-    position: relative;
-    z-index: 3;
+    justify-content: space-between;
+    overflow: hidden;
   }
-  .capabilities__mobile-card p {
-    color: var(--ink-dim);
-    margin-bottom: 1rem;
+  .work__header {
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.4rem;
   }
-  .work {
-    height: auto;
-    min-height: 0;
+  .work__header h2 {
+    font-size: 0.65rem;
+  }
+  .work__counter-text {
+    font-size: 0.65rem;
+  }
+  .work__stage {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    flex: 1;
+    align-content: center;
+  }
+  .work__left {
+    align-items: center;
+    text-align: center;
+    gap: 0.35rem;
+  }
+  .work__category {
+    font-size: 0.62rem;
+  }
+  .work__title {
+    font-size: clamp(1.55rem, 7vw, 2.3rem);
+    line-height: 1;
+  }
+  .work__event {
+    font-size: 0.76rem;
+  }
+  .work__actions {
+    justify-content: center;
+    margin-top: 0.25rem;
+  }
+  .work__btn {
+    padding: 0.42rem 0.85rem;
+    font-size: 0.64rem;
   }
   .work__stack-viewport {
-    height: 260px;
+    height: clamp(205px, 31svh, 280px);
+    width: 100%;
+    perspective: 1000px;
+  }
+  .work__stack-card {
+    width: min(92vw, 390px);
+  }
+  .work__right {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    gap: 0.8rem;
+  }
+  .work__summary {
+    font-size: 0.78rem;
+    line-height: 1.44;
+    max-width: none;
+    flex: 1;
+  }
+  .work__progress-ring {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+  }
+  .work__progress-num {
+    font-size: 1.3rem;
+  }
+  .work__controls {
+    margin: 0.65rem 0 0;
+    padding-top: 0.75rem;
+  }
+  .work__selector-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+    scrollbar-width: none;
+  }
+  .work__selector-list::-webkit-scrollbar {
+    display: none;
+  }
+  .work__selector {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.6rem;
+    padding: 0.36rem 0.7rem;
+  }
+
+  /* Volumetric Crimson Spotlight + Standing Silhouette tuned cleanly for portrait phones */
+  .spotlight-crown {
+    top: 18%;
+    width: min(92vw, 380px);
+  }
+  .spotlight-man-wrap {
+    bottom: 9%;
+  }
+  .spotlight-man-img {
+    width: clamp(160px, 48vw, 215px);
+    max-height: 56svh;
+    margin-bottom: -18px;
   }
   .spotlight-intro {
     grid-template-columns: 1fr;
-    margin-bottom: 6rem;
+    margin-bottom: 8rem;
   }
   .spotlight-headline,
   .spotlight-sub {
     grid-column: 1;
   }
+  .spotlight-headline {
+    font-size: clamp(1.85rem, 8.2vw, 2.7rem);
+  }
+  .spotlight-steps {
+    gap: 8rem;
+  }
   .milestone {
     width: 100%;
     text-align: left !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
+
+  /* Full PC-parity 3D Jagged Terrain + Split-Curtain Competitions Portal on mobile */
   .recognitions-portal {
-    height: auto;
-    min-height: 0;
-    padding: 5rem 1.4rem;
-  }
-  .rec-portal-canvas,
-  .split-door {
-    display: none;
+    height: 100svh;
+    min-height: 580px;
+    padding: 0;
+    overflow: hidden;
   }
   .rec-mobile-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
+    display: none;
   }
-  .rec-mobile-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
+  .rec-lockup-content {
+    padding: 0 1.25rem;
   }
-  .rec-mobile-card {
-    padding: 1.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+  .recognitions__script {
+    font-size: clamp(2.1rem, 11vw, 3.6rem);
   }
-  .rec-mobile-eyebrow {
-    font-family: var(--font-display);
-    font-size: 0.65rem;
-    letter-spacing: 0.22em;
-    margin-bottom: 0.5rem;
+  .recognitions__heading {
+    font-size: clamp(2rem, 10vw, 3.4rem);
   }
-  .rec-mobile-card h3 {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    margin-bottom: 0.35rem;
+  .recognitions__sub {
+    font-size: 0.85rem;
+    max-width: 310px;
+    margin-left: auto;
+    margin-right: auto;
   }
 }

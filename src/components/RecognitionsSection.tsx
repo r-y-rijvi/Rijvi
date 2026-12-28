@@ -210,9 +210,13 @@ export function RecognitionsSection() {
     };
     render();
 
-    // Pinned Split-Curtain Portal + Camera Sweep matching rec_140944 frame-by-frame!
+    // Pinned Split-Curtain Portal + Camera Sweep matching rec_140944 frame-by-frame (desktop & mobile!)
     const mm = gsap.matchMedia();
     mm.add('(min-width: 861px)', () => {
+      camera.fov = 44;
+      camera.position.set(0, 0.42, 3.15);
+      camera.rotation.set(0, 0, 0);
+      camera.updateProjectionMatrix();
       gsap.set('.split-left', { xPercent: 0 });
       gsap.set('.split-right', { xPercent: 0 });
 
@@ -239,6 +243,43 @@ export function RecognitionsSection() {
         .to(camera.rotation, { y: 0, duration: 1.0, ease: 'power1.inOut' }, 4.2)
         .to('.split-left', { xPercent: 0, duration: 1.0, ease: 'power3.inOut' }, 5.3)
         .to('.split-right', { xPercent: 0, duration: 1.0, ease: 'power3.inOut' }, 5.3);
+
+      return () => tl.kill();
+    });
+
+    mm.add('(max-width: 860px)', () => {
+      // Slightly wider FOV & farther Z on narrow portrait phones so monolith arc frames cleanly!
+      camera.fov = 56;
+      camera.position.set(0, 0.36, 4.1);
+      camera.rotation.set(0, 0, 0);
+      camera.updateProjectionMatrix();
+      gsap.set('.split-left', { xPercent: 0 });
+      gsap.set('.split-right', { xPercent: 0 });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sec,
+          start: 'top top',
+          end: '+=360%',
+          pin: true,
+          scrub: 0.45,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      tl.to('.split-left', { xPercent: -102, duration: 1.15, ease: 'power3.inOut' }, 0.25)
+        .to('.split-right', { xPercent: 102, duration: 1.15, ease: 'power3.inOut' }, 0.25)
+        .to(camera.position, { x: -1.45, y: 0.32, z: 3.65, duration: 1.4, ease: 'power1.inOut' }, 1.15)
+        .to(camera.rotation, { y: 0.45, duration: 1.4, ease: 'power1.inOut' }, 1.15)
+        .to(camera.position, { x: 0, y: 0.36, z: 3.35, duration: 1.2, ease: 'power1.inOut' }, 2.6)
+        .to(camera.rotation, { y: 0, duration: 1.2, ease: 'power1.inOut' }, 2.6)
+        .to(camera.position, { x: 1.45, y: 0.32, z: 3.65, duration: 1.4, ease: 'power1.inOut' }, 3.85)
+        .to(camera.rotation, { y: -0.45, duration: 1.4, ease: 'power1.inOut' }, 3.85)
+        .to(camera.position, { x: 0, y: 0.38, z: 4.15, duration: 1.0, ease: 'power1.inOut' }, 5.3)
+        .to(camera.rotation, { y: 0, duration: 1.0, ease: 'power1.inOut' }, 5.3)
+        .to('.split-left', { xPercent: 0, duration: 0.95, ease: 'power3.inOut' }, 6.35)
+        .to('.split-right', { xPercent: 0, duration: 0.95, ease: 'power3.inOut' }, 6.35);
 
       return () => tl.kill();
     });

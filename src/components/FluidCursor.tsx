@@ -91,15 +91,59 @@ export function FluidCursor() {
       pointer.burstY = 1 - e.clientY / Math.max(1, window.innerHeight);
     };
 
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.targetTouches[0];
+      if (!t) return;
+      const nx = t.clientX / Math.max(1, window.innerWidth);
+      const ny = 1 - t.clientY / Math.max(1, window.innerHeight);
+      pointer.x = nx;
+      pointer.y = ny;
+      pointer.prevX = nx;
+      pointer.prevY = ny;
+      pointer.initialized = true;
+      pointer.burst = true;
+      pointer.burstX = nx;
+      pointer.burstY = ny;
+    };
+
     const onTouchMove = (e: TouchEvent) => {
       const t = e.targetTouches[0];
       if (!t) return;
       onMouseMove({ clientX: t.clientX, clientY: t.clientY } as MouseEvent);
     };
 
+    const onTouchEnd = () => {
+      pointer.initialized = false;
+    };
+
+    // Subtle scroll-driven crimson wisps ONLY on touch/mobile so thumb scrolling feels alive too
+    let lastScrollY = window.scrollY;
+    let scrollPhase = 0;
+    const onTouchScroll = () => {
+      if (fine) return;
+      const dy = window.scrollY - lastScrollY;
+      lastScrollY = window.scrollY;
+      if (Math.abs(dy) < 4) return;
+      scrollPhase += 0.38;
+      const nx = 0.5 + Math.sin(scrollPhase) * 0.34;
+      const ny = dy > 0 ? 0.28 : 0.72;
+      pointer.prevX = nx;
+      pointer.prevY = ny;
+      pointer.x = nx;
+      pointer.y = ny;
+      pointer.dx = Math.cos(scrollPhase) * 0.012;
+      pointer.dy = Math.max(-0.04, Math.min(0.04, dy * 0.00075));
+      pointer.moved = true;
+      pointer.initialized = true;
+    };
+
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('mousedown', onMouseDown, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    window.addEventListener('scroll', onTouchScroll, { passive: true });
 
     let rafId = 0;
     let cleanupFluid = () => {};
@@ -185,9 +229,45 @@ export function FluidCursor() {
         ly = e.clientY;
       };
       const on2dDown = (e: MouseEvent) => emit(e.clientX, e.clientY, 0, 0, true);
+      const on2dTouchStart = (e: TouchEvent) => {
+        const t = e.targetTouches[0];
+        if (!t) return;
+        lx = t.clientX;
+        ly = t.clientY;
+        hasL = true;
+        emit(t.clientX, t.clientY, 0, 0, true);
+      };
+      const on2dTouchMove = (e: TouchEvent) => {
+        const t = e.targetTouches[0];
+        if (!t) return;
+        on2dMove({ clientX: t.clientX, clientY: t.clientY } as MouseEvent);
+      };
+      const on2dTouchEnd = () => {
+        hasL = false;
+      };
+      let fbScrollY = window.scrollY;
+      let fbPhase = 0;
+      const on2dScroll = () => {
+        if (fine) return;
+        const dy = window.scrollY - fbScrollY;
+        fbScrollY = window.scrollY;
+        if (Math.abs(dy) < 6) return;
+        fbPhase += 0.45;
+        emit(
+          fb.width * (0.5 + Math.sin(fbPhase) * 0.32),
+          fb.height * (dy > 0 ? 0.68 : 0.32),
+          Math.cos(fbPhase) * 2.5,
+          dy > 0 ? -3 : 3
+        );
+      };
 
       window.addEventListener('mousemove', on2dMove, { passive: true });
       window.addEventListener('mousedown', on2dDown, { passive: true });
+      window.addEventListener('touchstart', on2dTouchStart, { passive: true });
+      window.addEventListener('touchmove', on2dTouchMove, { passive: true });
+      window.addEventListener('touchend', on2dTouchEnd, { passive: true });
+      window.addEventListener('touchcancel', on2dTouchEnd, { passive: true });
+      window.addEventListener('scroll', on2dScroll, { passive: true });
 
       const loop = () => {
         ctx.clearRect(0, 0, fb.width, fb.height);
@@ -220,6 +300,11 @@ export function FluidCursor() {
       cleanupFluid = () => {
         window.removeEventListener('mousemove', on2dMove);
         window.removeEventListener('mousedown', on2dDown);
+        window.removeEventListener('touchstart', on2dTouchStart);
+        window.removeEventListener('touchmove', on2dTouchMove);
+        window.removeEventListener('touchend', on2dTouchEnd);
+        window.removeEventListener('touchcancel', on2dTouchEnd);
+        window.removeEventListener('scroll', on2dScroll);
         window.removeEventListener('resize', resize2d);
         fb.remove();
         canvas.style.display = '';
@@ -685,7 +770,11 @@ export function FluidCursor() {
       cancelAnimationFrame(cursorRaf);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
+      window.removeEventListener('scroll', onTouchScroll);
       cleanupFluid();
       document.body.classList.remove('has-custom-cursor');
     };

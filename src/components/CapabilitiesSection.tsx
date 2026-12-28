@@ -22,10 +22,28 @@ export function CapabilitiesSection() {
   const floatCardRef = useRef<HTMLDivElement | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
-  // Mouse-following 3D tilted red preview card (exact uM ticker in ref_bundle.js)
+  // Mouse-following 3D tilted red preview card on PC; gentle floating tilt on mobile touch
   useEffect(() => {
     const el = floatCardRef.current;
-    if (!el || window.innerWidth <= 860) return;
+    if (!el) return;
+
+    if (window.innerWidth <= 860) {
+      let t = 0;
+      const mobileTicker = () => {
+        t += 0.022;
+        gsap.set(el, {
+          x: Math.sin(t * 0.9) * 14,
+          y: Math.cos(t * 1.1) * 9,
+          rotationX: Math.sin(t * 0.8) * 12,
+          rotationY: Math.cos(t * 0.7) * 18,
+          transformPerspective: 900,
+          transformOrigin: 'center center',
+          force3D: true,
+        });
+      };
+      gsap.ticker.add(mobileTicker);
+      return () => gsap.ticker.remove(mobileTicker);
+    }
 
     let rx = window.innerWidth / 2;
     let ry = window.innerHeight / 2;
@@ -63,13 +81,12 @@ export function CapabilitiesSection() {
     };
   }, []);
 
-  // Pinned ScrollTrigger choreography matching rec_143029 frame-by-frame
+  // Pinned ScrollTrigger choreography matching rec_143029 frame-by-frame (desktop & mobile!)
   useEffect(() => {
     const sec = sectionRef.current;
     if (!sec) return;
 
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 861px)', () => {
+    const buildTimeline = (isMobile: boolean) => {
       const lines = sec.querySelectorAll<SVGGeometryElement>('.wire-draw');
       lines.forEach((line) => {
         if (typeof line.getTotalLength === 'function') {
@@ -94,9 +111,9 @@ export function CapabilitiesSection() {
         scrollTrigger: {
           trigger: sec,
           start: 'top top',
-          end: '+=460%',
+          end: isMobile ? '+=340%' : '+=460%',
           pin: true,
-          scrub: 0.65,
+          scrub: isMobile ? 0.45 : 0.65,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -109,7 +126,7 @@ export function CapabilitiesSection() {
       tl.to(lines, { strokeDashoffset: 0, duration: 1.5, stagger: 0.08, ease: 'none' }, 0);
 
       // Intro emblem gently shrinks back into top-center behind LEGACY
-      tl.to('.cap-crest-hero', { scale: 0.55, y: -155, opacity: 0.32, duration: 1.2, ease: 'power2.inOut' }, 0.3);
+      tl.to('.cap-crest-hero', { scale: isMobile ? 0.65 : 0.55, y: isMobile ? -110 : -155, opacity: 0.32, duration: 1.2, ease: 'power2.inOut' }, 0.3);
 
       // Transition LEGACY -> 3D WEB (rec_143029 10.2s–17.0s)
       tl.to('.cap-word-0 .cap-char', { yPercent: -125, opacity: 0, stagger: 0.025, duration: 0.65 }, 1.65)
@@ -119,7 +136,7 @@ export function CapabilitiesSection() {
 
       // Crimson full-screen fall block rises over 3D WEB (rec_143029 18.7s)
       tl.to('.torn-overlay', { yPercent: 0, duration: 1.15, ease: 'power3.inOut' }, 3.15)
-        .fromTo('.torn-banner__silhouette', { y: -70, scale: 0.92 }, { y: 18, scale: 1.04, duration: 1.6, ease: 'power2.out' }, 3.25)
+        .fromTo('.torn-banner__silhouette', { y: isMobile ? -30 : -70, scale: 0.92 }, { y: isMobile ? 4 : 18, scale: 1.04, duration: 1.6, ease: 'power2.out' }, 3.25)
         // White-rimmed jagged torn paper edges slide inward to frame the quote banner (rec_143029 20.4s)
         .to('.torn-banner__edge--top', { yPercent: 0, duration: 0.85, ease: 'power3.out' }, 4.0)
         .to('.torn-banner__edge--bottom', { yPercent: 0, duration: 0.85, ease: 'power3.out' }, 4.0)
@@ -129,7 +146,11 @@ export function CapabilitiesSection() {
         .to({}, { duration: 0.55 });
 
       return () => tl.kill();
-    });
+    };
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 861px)', () => buildTimeline(false));
+    mm.add('(max-width: 860px)', () => buildTimeline(true));
 
     return () => mm.revert();
   }, []);

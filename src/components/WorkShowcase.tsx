@@ -65,14 +65,13 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
       });
     };
 
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 861px)', () => {
+    const setupAlbumTrigger = (isMobile: boolean) => {
       applyAlbumPositions(0);
 
       const st = ScrollTrigger.create({
         trigger: el,
         start: 'top top',
-        end: `+=${PROJECTS.length * 105}%`,
+        end: isMobile ? `+=${PROJECTS.length * 85}%` : `+=${PROJECTS.length * 105}%`,
         pin: true,
         scrub: 0.25,
         anticipatePin: 1,
@@ -96,7 +95,11 @@ export function WorkShowcase({ onOpen3DModel }: WorkShowcaseProps) {
         st.kill();
         triggerRef.current = null;
       };
-    });
+    };
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 861px)', () => setupAlbumTrigger(false));
+    mm.add('(max-width: 860px)', () => setupAlbumTrigger(true));
 
     return () => mm.revert();
   }, [circumference]);
