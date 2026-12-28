@@ -105,29 +105,22 @@ export function FluidCursor() {
           ? gl.getExtension('OES_texture_float_linear')
           : gl.getExtension('OES_texture_half_float_linear');
 
-        const texType = isWebGL2
-          ? (gl as WebGL2RenderingContext).HALF_FLOAT
-          : extHalfFloat
-            ? extHalfFloat.HALF_FLOAT_OES
-            : gl.UNSIGNED_BYTE;
-        const rgbaInternal = isWebGL2
-          ? extColorBufferFloat
-            ? (gl as WebGL2RenderingContext).RGBA16F
-            : gl.RGBA
-          : gl.RGBA;
-        const rgInternal = isWebGL2
-          ? extColorBufferFloat
-            ? (gl as WebGL2RenderingContext).RG16F
-            : gl.RGBA
-          : gl.RGBA;
-        const rgFormat = isWebGL2 && extColorBufferFloat ? (gl as WebGL2RenderingContext).RG : gl.RGBA;
-        const rInternal = isWebGL2
-          ? extColorBufferFloat
-            ? (gl as WebGL2RenderingContext).R16F
-            : gl.RGBA
-          : gl.RGBA;
-        const rFormat = isWebGL2 && extColorBufferFloat ? (gl as WebGL2RenderingContext).RED : gl.RGBA;
-        const filter = linearHalf ? gl.LINEAR : gl.NEAREST;
+        const hasFloatRT = isWebGL2 ? Boolean(extColorBufferFloat) : Boolean(extHalfFloat);
+        const texType = hasFloatRT
+          ? isWebGL2
+            ? (gl as WebGL2RenderingContext).HALF_FLOAT
+            : extHalfFloat!.HALF_FLOAT_OES
+          : gl.UNSIGNED_BYTE;
+        const rgbaInternal = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).RGBA16F : gl.RGBA;
+        const rgInternal = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).RG16F : gl.RGBA;
+        const rgFormat = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).RG : gl.RGBA;
+        const rInternal = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).R16F : gl.RGBA;
+        const rFormat = hasFloatRT && isWebGL2 ? (gl as WebGL2RenderingContext).RED : gl.RGBA;
+        const filter = hasFloatRT && linearHalf ? gl.LINEAR : gl.NEAREST;
+
+        if (!hasFloatRT) {
+          throw new Error('Floating-point render targets unavailable; falling back to 2D smoke plumes');
+        }
 
         const resize = () => {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -356,6 +349,9 @@ export function FluidCursor() {
           const fbo = gl.createFramebuffer()!;
           gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
           gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+            throw new Error('Incomplete fluid FBO');
+          }
           gl.viewport(0, 0, w, h);
           gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -561,22 +557,27 @@ export function FluidCursor() {
           window.removeEventListener('resize', resize);
         };
       } catch {
-        // Fallback 2D crimson smoke trail if WebGL floats aren't supported
-        const ctx = canvas.getContext('2d');
+        // Fresh canvas element required because a canvas locked to WebGL cannot yield a 2D context
+        const fbCanvas = document.createElement('canvas');
+        fbCanvas.className = 'fluid-canvas';
+        fbCanvas.setAttribute('aria-hidden', 'true');
+        canvas.parentNode?.insertBefore(fbCanvas, canvas.nextSibling);
+        canvas.style.display = 'none';
+        const ctx = fbCanvas.getContext('2d');
         if (ctx) {
           const puffs: { x: number; y: number; vx: number; vy: number; r: number; life: number }[] = [];
           const resize2d = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            fbCanvas.width = window.innerWidth;
+            fbCanvas.height = window.innerHeight;
           };
           resize2d();
           const push2d = (e: PointerEvent) => {
-            for (let i = 0; i < 2; i++) {
+            for (let i = 0; i < 3; i++) {
               puffs.push({
                 x: e.clientX,
                 y: e.clientY,
-                vx: (Math.random() - 0.5) * 1.4,
-                vy: (Math.random() - 0.5) * 1.4 - 0.5,
+                vx: (Math.random() - 0.5) * 1.8,
+                vy: (Math.random() - 0.5) * 1.8 - 0.6,
                 r: 22 + Math.random() * 26,
                 life: 1,
               });
@@ -585,21 +586,21 @@ export function FluidCursor() {
           window.addEventListener('pointermove', push2d, { passive: true });
           window.addEventListener('resize', resize2d);
           const loop2d = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, fbCanvas.width, fbCanvas.height);
             ctx.globalCompositeOperation = 'screen';
             for (let i = puffs.length - 1; i >= 0; i--) {
               const p = puffs[i];
               p.x += p.vx;
               p.y += p.vy;
-              p.r += 0.9;
-              p.life -= 0.025;
+              p.r += 1.05;
+              p.life -= 0.024;
               if (p.life <= 0) {
                 puffs.splice(i, 1);
                 continue;
               }
               const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-              g.addColorStop(0, `rgba(255, 28, 28, ${(p.life * 0.42).toFixed(3)})`);
-              g.addColorStop(0.5, `rgba(153, 0, 0, ${(p.life * 0.22).toFixed(3)})`);
+              g.addColorStop(0, `rgba(255, 28, 28, ${(p.life * 0.45).toFixed(3)})`);
+              g.addColorStop(0.5, `rgba(153, 0, 0, ${(p.life * 0.24).toFixed(3)})`);
               g.addColorStop(1, 'rgba(0,0,0,0)');
               ctx.fillStyle = g;
               ctx.beginPath();
@@ -612,7 +613,12 @@ export function FluidCursor() {
           cleanupFluid = () => {
             window.removeEventListener('pointermove', push2d);
             window.removeEventListener('resize', resize2d);
+            fbCanvas.remove();
+            canvas.style.display = '';
           };
+        } else {
+          fbCanvas.remove();
+          canvas.style.display = '';
         }
       }
     }
