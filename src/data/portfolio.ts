@@ -88,7 +88,7 @@ export const STATS = [
     detail: 'Each problem pushed beyond the obvious.',
   },
   {
-    value: '05',
+    value: '04',
     label: 'Signature Builds',
     detail: 'Learning fast. Moving faster across robotics, AIoT, and 3D web.',
   },
@@ -134,7 +134,6 @@ export const CAPABILITIES = [
  * 02: Automated Solar Smart City
  * 03: Plastic Detection Smart Water City (EcoSentinel)
  * 04: FruitAnatomy 3D Website (Hyperion)
- * 05: Tender Package Builder
  */
 export const PROJECTS: ProjectItem[] = [
   {
@@ -264,35 +263,6 @@ export const PROJECTS: ProjectItem[] = [
       {
         src: '/assets/project-hyperion.webp',
         caption: 'Live interface of Hyperion: FruitAnatomy 3D',
-        position: 'center top',
-      },
-    ],
-  },
-  {
-    id: 'tender-builder',
-    index: '05',
-    title: 'TENDER BUILDER',
-    subtitle: 'Browser-Native PDF Package Engine',
-    event: 'AI Dev Fest · Vibe Coding',
-    year: '2026',
-    category: 'Web & AI',
-    summary:
-      'Turns scattered PDF files into one verified, correctly ordered tender submission package right in the browser—in English and Bangla.',
-    overview:
-      'Built for AI Dev Fest (Vibe Coding), Tender Package Builder removes manual submission errors by validating, sequencing, and merging multi-PDF tender packages completely client-side with bilingual English and Bangla workflows.',
-    highlights: [
-      '100% browser-side PDF checking, ordering, and package assembly workflow',
-      'Complete bilingual interface supporting English and Bangla',
-      'Zero-install web utility deployed publicly on Vercel',
-    ],
-    stack: ['Browser PDF', 'Bilingual EN/BN', 'Workflow UX', 'Vercel'],
-    liveUrl: 'https://friendly-web-floater.vercel.app',
-    coverImage: '/assets/project-tender.webp',
-    coverPosition: 'center top',
-    gallery: [
-      {
-        src: '/assets/project-tender.webp',
-        caption: 'Live interface of Tender Package Builder',
         position: 'center top',
       },
     ],
@@ -495,11 +465,11 @@ export const COMPETITION_CARDS: CompetitionCardData[] = [
   },
   {
     id: 'ai-fests',
-    eyebrow: 'AI HACKATHONS · 2026',
-    title: 'AI Builder & Fest',
+    eyebrow: 'AI BUILDER CONGRESS · 2026',
+    title: 'AI Builder Congress',
     headline: 'Live Builds.',
-    subline: 'Hyperion · Tender',
-    meta: 'AI Builder Congress & AI Dev Fest (Vibe Coding)',
+    subline: 'Hyperion: FruitAnatomy 3D',
+    meta: 'Interactive 3D nutrition web lab with USDA FoodData & AI copilot',
     footerLeft: 'WEB & AI',
     footerRight: 'LIVE',
     bg: '#7f1d1d',
